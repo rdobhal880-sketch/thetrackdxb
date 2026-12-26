@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kartdrome Trainer</title>
+<meta name="claude:search" content="A 3D rental-kart driving simulator of the Dubai Kartdrome outdoor circuit, with the International and Drop layouts. An Optimal lap page shows a real 1:12.722 lap in 3D, coloured green, yellow and red for throttle, lift and brake, with speeds for every corner. The driver runs free practice, races against easy, medium and hard drivers, or drills one corner, in day, sunset or evening light. Cameras include the driver's eyes, an onboard side view, the front tyre and the footwell. It keeps best laps, prints a timing sheet with sectors and corner analysis, plays highlights, and gives driving tips. Red, black and white racing look; works with keyboard, gamepad and touch, and phones can steer by tilting where the browser allows it.">
+<meta name="description" content="Drive the Dubai Kartdrome outdoor circuit in 3D, learn a real 1:12.7 line, and see where your lap time goes. Unofficial, free, works on phone and laptop.">
+<meta property="og:title" content="Kartdrome Trainer"><meta property="og:description" content="Drive the Dubai Kartdrome circuit in 3D and learn a real 1:12.7 line. Unofficial."><meta property="og:type" content="website"><meta property="og:image" content="https://thetrackdxb.vercel.app/og.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#131314"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="app.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,500;0,600;1,700;1,800&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head><body class="loading">
+<canvas id="gl" aria-label="3D view of the circuit"></canvas>
+<div id="load"><div><strong>Kartdrome Trainer</strong><p id="loadt">Opening the gates</p><span><i id="bar"></i></span></div></div>
+
+<nav id="nav" aria-label="Pages"><button data-tab="drive">Drive</button><button data-tab="laps">Best laps</button><button data-tab="line">Optimal lap</button><button data-tab="improve">Improve</button><button data-tab="track">Track</button><button data-tab="tips">Tips</button><claude-share></claude-share></nav>
+<main id="page"></main>
+
+<div id="hud">
+  <div id="info"></div>
+  <div id="clock"><strong id="lt"></strong><span id="dl"></span><div id="secs"></div><small id="last"></small></div>
+  <ol id="board"></ol>
+  <div id="mm"></div>
+  <div id="btns"><button data-act="cam" aria-label="Change camera">Camera</button><button data-act="pause" aria-label="Pause">Pause</button></div>
+  <div id="speed"><div class="ped"><i id="brb"></i></div><div class="sv"><strong id="spd">0</strong><span id="spu">km/h</span><div class="rv"><i id="rev"></i></div></div><div class="ped g"><i id="thb"></i></div></div>
+  <div id="coach" aria-live="polite"></div>
+  <div id="flash" role="status"></div>
+  <div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div><span id="go"></span>
+  <div id="touch"><div id="padL"><b class="pedal"><i></i><span></span></b><b class="slide"><i></i><b class="knob"></b></b><b class="arr"><i></i><i></i></b><em></em></div><div id="padR"><b class="pedal"><i></i><span></span></b><b class="slide"><i></i><b class="knob"></b></b><b class="arr"><i></i><i></i></b><em></em></div><button id="tback" aria-label="Look back">Look back</button><div id="stb"><i></i></div></div>
+  <p id="turn">Turn your phone sideways for more room.</p>
+</div>
+
+<div id="pausem" class="modal" hidden role="dialog" aria-label="Paused"><div><h2>Paused</h2><button class="btn red" data-act="resume">Carry on</button><button class="btn" data-act="recover">Put me back on track</button><div id="pctl"></div><button class="btn" data-act="restart">Restart</button><button class="btn" data-act="end">End session and see results</button><button class="btn" data-act="quit">Quit to menu</button><button class="lnk" data-act="fs">Full screen on or off</button>
+  <dl class="keys"><div><dt>Steer</dt><dd>Left and right arrows, or A and D</dd></div><div><dt>Throttle, brake</dt><dd>Up and down arrows, or W and S</dd></div><div><dt>Reverse</dt><dd>Hold the brake once you have stopped</dd></div><div><dt>Camera</dt><dd>C</dd></div><div><dt>Look back</dt><dd>V</dd></div><div><dt>Look left, right, down</dt><dd>Q, E, X</dd></div><div><dt>Back on track</dt><dd>R</dd></div></dl></div></div>
+<div id="ask" class="modal" hidden role="dialog" aria-label="Session over"><div id="askb"></div></div>
+
+<div id="rep"><div id="wipe"><i></i><i></i><i></i></div><b id="slo" hidden>Slow motion</b><div id="lt3"></div><span id="rsp"></span>
+  <div class="rc"><div id="rbar"><div id="rcl"></div><i id="rpos"></i></div><div class="row"><button class="btn" data-act="rprev">Previous</button><button class="btn red" id="rplay" data-act="rplay">Pause</button><button class="btn" data-act="rnext">Next</button><button class="btn" id="rslow" data-act="rslow" aria-label="Speed">1×</button><div class="seg rvs" role="group" aria-label="View"><button data-rv="auto" aria-pressed="true">TV</button><button data-rv="cockpit" aria-pressed="false">First person</button><button data-rv="chase" aria-pressed="false">Third person</button></div><button class="btn" data-act="rfoc">Next driver</button><button class="btn" data-act="rclose">Close</button></div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/main.js"></script>
+</body></html>
