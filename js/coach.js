@@ -27,7 +27,7 @@ export function analyseLap(T,L){return T.corners.map(c=>analyseCorner(T,c,L));}
 export const LABEL={good:'On pace',off:'Off the track',slide:'Sliding',early:'Braking early',nobrake:'Needless braking',apex:'Early apex',slow:'Over-slowed',miss:'Missed apex',hot:'Too fast in',gas:'Late on throttle',exit:'Weak exit'};
 export const GUIDE={
  T1:'Flat, or a tiny lift, once you trust it. Start left, turn once, and let the kart run. If you need to brake here, your line is too tight.',
- T2:'The slowest corner of the first sector. Brake in a straight line while the kart is still upright, then wait. A late apex sets up the short run to T3.',
+ T2:'The slowest corner of the opening part of the lap. Brake in a straight line while the kart is still upright, then wait. A late apex sets up the short run to T3.',
  T3:'Everything here is about the climb that follows. Give up entry speed, get the kart straight and be flat before the ramp.',
  T4:'You arrive over the bridge crest so the kart is light. Use the wide exit; the run to T5 is short, so don’t throw it out too far right.',
  T5:'Tight right on top of the mound. Brake short and firm, rotate early, then get straight because the exit runs downhill.',
@@ -81,7 +81,7 @@ export const TIPS=[
  ['Body','Sit still and upright. Leaning in feels fast but takes load off the outside tyres you need.'],
  ['Body','Get the seat right before you leave the pits: knees slightly bent at full pedal, elbows slightly bent at the wheel.'],
  ['Body','Brace with your legs, not your arms. Your hands should only steer.'],
- ['Body','Breathe on the straights. Many drivers hold their breath for a whole sector and fade after four laps.'],
+ ['Body','Breathe on the straights. Many drivers hold their breath for half a lap and fade after four laps.'],
  ['Session','The first three minutes are paced. Use them to pick your 17 markers, not to rest.'],
  ['Session','The tyres and brakes need about two laps. Build up; don’t attack T2 on lap one.'],
  ['Session','Drive in blocks: two laps to learn, five to push, one to reset. Pushing for twelve laps usually makes the last ones slower.'],

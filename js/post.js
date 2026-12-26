@@ -35,7 +35,7 @@ void main(){vec2 uv=u;float z=texture2D(dp,uv).r;
  if(L>.0012){float n=1.,j=h(gl_FragCoord.xy+fract(T)*61.);for(int i=0;i<TAPS;i++){vec2 q=uv+v*((float(i)+j)/float(TAPS)-.5);float zz=texture2D(dp,q).r;if(zz>=z-.004*(1.-z)-.0006*(1.-first)){c+=min(texture2D(t,q).rgb,vec3(30.));n+=1.;}}c/=n;}
  if(ak>0.){vec2 g=uv/apx-.5,f=fract(g);g=(floor(g)+.5)*apx;float dd=dist(uv),W=1e-4;vec2 A=vec2(W,0.);for(int i=0;i<4;i++){vec2 o=vec2(float(i&1),float(i>>1));vec4 q=texture2D(aot,g+o*apx);float k=(o.x>.5?f.x:1.-f.x)*(o.y>.5?f.y:1.-f.y)*(step(abs(q.b-dd),.05*dd+.015)+.002);A+=q.rg*k;W+=k;}A/=W;float lum=dot(c,vec3(.3,.6,.1))*ex;c*=mix(1.,A.r,ak*(1.-.35*smoothstep(.5,2.,lum)));c*=1.-.42*A.g*smoothstep(.10,.4,lum);}
  vec3 bm=texture2D(b1,uv).rgb*.6+texture2D(b2,uv).rgb*.4;c+=bm*bs;
- if(vis>0.){float g=sun.z;if(g>0.){vec2 q=(u-sun.xy)*vec2(asp,1.);float f=g/(1.+dot(q,q)*7.);float s=texture2D(scr,u*vec2(asp,1.)*1.1).r,sm=texture2D(scr,u*vec2(asp,1.)*.35+.3).g;c+=vec3(1.,.82,.62)*f*(s*.12+sm*.05)*vis;}}
+ if(vis>0.){float g=sun.z;if(g>0.){vec2 q=(u-sun.xy)*vec2(asp,1.);float f=g/(1.+dot(q,q)*7.);float s=texture2D(scr,u*vec2(asp,1.)*1.1).r,sm=texture2D(scr,u*vec2(asp,1.)*.35+.3).g;c+=vec3(1.,.82,.62)*f*(s*.03+sm*.02)*vis;}}
  float ax=adk.y>0.?exp2(clamp((adk.x-texture2D(adt,vec2(.5)).r)*adk.y,-1.3,1.3)):1.;c=agx(c*ex*ax);
  vec2 k=(u-.5)*2.;float vg=dot(k*vec2(.62,.7),k*vec2(.62,.7));c*=1.-vg*.26;
  if(vis>0.){vec2 a=k+head;float e=pow(pow(abs(a.x*.93),4.6)+pow(abs(a.y*(a.y>0.?.90:.86)),4.6),1./4.6);float mk=smoothstep(.96,1.2,e);c=mix(c,vec3(.018,.018,.02)*(1.+a.y),mk*vis);}

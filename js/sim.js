@@ -42,7 +42,12 @@ export class Session{
   newTel(){const n=this.T.n,f=()=>new Float32Array(n);return{t:f().fill(NaN),v:f(),d:f(),th:f(),br:f(),sl:f(),lap:0};}
   sync(){const p=this.p,k=this.k[0];k.x=p.x;k.y=p.y;k.z=p.z;k.th=p.th;k.steer=p.steer;k.v=p.vx;k.rev=p.rev;k.ax=p.ax;k.ay=p.ay;k.rpm=rpmOf(Math.abs(k.v),p.rev?.4:p.thr);k.thr=p.thr;const c=Math.cos(p.th),n=Math.sin(p.th);k.wx=p.vx*c-p.vy*n;k.wz=p.vx*n+p.vy*c;}
   order(){this.rank=[...this.k].sort((a,b)=>this.mode=='race'?(b.fin?1e6-b.fin:b.prog)-(a.fin?1e6-a.fin:a.prog):(bestOf(a)-bestOf(b))||0);this.rank.forEach((k,i)=>k.pos=i+1);}
-  update(dt,inp){if(this.done)return;this.acc=(this.acc||0)+Math.min(dt,.05);while(this.acc>=DT){this.acc-=DT;this.tick(DT,inp);if(this.done)break;}}
+  update(dt,inp){this.real();if(this.done)return;this.acc=(this.acc||0)+Math.min(dt,.05);while(this.acc>=DT){this.acc-=DT;this.tick(DT,inp);if(this.done)break;}if(!this.done)this.ahead();}
+  // The physics moves in fixed steps, the screen doesn't. ahead() carries every kart forward to the exact time of the frame; real() puts it back before the next step.
+  ahead(){this.sync();const a=this.acc,p=this.p;this.k.forEach((k,i)=>{const t=i?a+(this.sub%4)*DT:a,o=k.h0||(k.h0={});o.x=k.x;o.y=k.y;o.z=k.z;o.th=k.th;o.prog=k.prog;const v=k.v||0,th=k.th,w=i?(k.v*sample(this.T,this.T.lk,k.prog)):(p.r||0),h=th+w*t*.5;
+      if(i){const q=pos(this.T,k.s+v*t/(1-k.d*sample(this.T,this.T.k,k.s))*this.T.n/this.T.len,k.d+k.dv*t,this.q||(this.q={}));k.x=q.x;k.y=q.y;k.z=q.z;}else{k.x+=k.wx*t;k.z+=k.wz*t;}
+      k.th=wrapA(th+w*t);if(i)k.prog+=v*t;k.on=1;});}
+  real(){for(const k of this.k)if(k.on){const o=k.h0;k.x=o.x;k.y=o.y;k.z=o.z;k.th=o.th;k.prog=o.prog;k.on=0;}}
   tick(dt,inp){const T=this.T,n=T.n,p=this.p,me=this.k[0];this.clock+=dt;
     if(this.phase=='grid'){this.lights+=dt;const L=Math.min(5,Math.max(0,Math.floor(this.lights/.8)));if(L!=this.lit){this.lit=L;this.onLight?.(L);}if(this.lights>4.9+(this.holdT??=Math.random()*.9)){this.phase='run';this.lit=6;this.onLight?.(6);this.t0=this.time;for(const k of this.k)k.cur.t0=0;this.time=0;this.ev('start',0,'Lights out');}}
     const go=this.phase!='grid';if(go)this.time+=dt;
