@@ -12,7 +12,7 @@ import {KAO} from './kartao.js';
 import {Sound} from './audio.js';
 import {store} from './store.js';
 import {initUI} from './ui.js';
-import {tilt} from './tilt.js';import {makeIntro} from './intro.js';
+import {tilt} from './tilt.js';
 const $=i=>document.getElementById(i),V=THREE.Vector3,touch=matchMedia('(pointer:coarse)').matches,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 store.load();
 const set=Object.assign({layout:'intl',mode:'practice',tod:'sunset',easy:1,medium:1,hard:1,names:{},laps:5,minutes:5,grid:'mid',assist:2,fov:106,head:100,shake:60,line:true,cones:true,coach:true,ghost:false,cam:'cockpit',weight:70,visor:true,blur:true,pedals:'thumb',sens:1,kart:7,name:'You',auto:false,sound:true,quality:'auto',corner:0,rivals:false,swap:false},store.settings);if(!set.v2){set.cam='cockpit';set.quality='auto';set.v2=1;store.set('cam','cockpit');store.set('quality','auto');store.set('v2',1);}
@@ -31,11 +31,13 @@ async function boot(){const bar=(p,t)=>{$('bar').style.width=p+'%';$('loadt').te
   pr=Math.min(devicePixelRatio||1,low?1:mob?1.5:1.75);const mem=set.quality=='auto'&&set.auto2?.w==screen.width?set.auto2:null;if(mem)pr=Math.min(pr,mem.pr);renderer.setPixelRatio(pr);scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(62,1,.055,2600);
   try{await Promise.race([document.fonts?.load?.('italic 800 40px Kanit'),new Promise(r=>setTimeout(r,1500))]);}catch(e){}
   const T=(...a)=>a.map(k=>[k,!/_m$|_env$|^scr$|^ground$/.test(k),!/_sky$|_env$|^leaf$|^frond$|^ground$/.test(k)]);const photos=await loadPhotos(T('road_c','road_m','old_c','old_m','red_c','green_c','sand_c','sand_m','kerb_c','conc_c','conc_m','cloth_m','leather_m','scr','ground','bark','leaf','frond','day_sky','day_env','evening_sky','evening_env'),f=>{$('bar').style.width=14+f*46+'%';$('loadt').textContent='Loading the real surfaces';});
+  // the film plays while the pictures download; the heavy building waits until it is over, so it never stutters
+  if(window.FILM)await window.FILM.build;
   setAO(KAO);await bar(62,'Laying the tarmac');world=buildWorld(scene,renderer,lo,photos);await bar(78,'Fuelling the karts');
   if(!low)try{post=new Post(renderer,mob,photos.scr);}catch(e){post=null;}
   if(post&&!mob)try{mirror=new Mirror(renderer,world,world.mirrorHide);}catch(e){mirror=null;}if(mem){if(!mem.m)mirror=null;if(post&&!mem.ao)post.useAO=false;if(!mem.p)post=null;}
   fx=new FX();resize();addEventListener('resize',()=>{resize.d=1;});$('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();ui?.flash('The graphics stopped. Reload the page to carry on; your laps are saved.',60000);});applyTime(set.tod);ui=initUI(G);await bar(92,'Warming the tyres');demo();step(.016);if(post){const gl=renderer.getContext(),px=new Uint8Array(4);let sum=0;for(let i=1;i<8;i++){gl.readPixels(gl.drawingBufferWidth*i/8|0,gl.drawingBufferHeight*(i%3+1)/4|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);sum+=px[0]+px[1]+px[2];}if(!sum||gl.checkFramebufferStatus(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE)post=null;G.post=!!post;}await bar(96,'Checking the lights');warmUp();await bar(100,'Ready');
-  if(location.hash.length>1||window.__manual){$('load')?.classList.add('gone');setTimeout(()=>$('load')?.remove(),700);G.state='menu';ui.show(location.hash.slice(1)||'drive');}else{G.state='gate';intro();}store.on(()=>ui.refresh());store.connect();last=performance.now();if(!G.manual)requestAnimationFrame(loop);}
+  if(window.FILM)await window.FILM.done;$('load')?.classList.add('gone');setTimeout(()=>$('load')?.remove(),700);G.state='menu';ui.show(location.hash.slice(1)||'drive');store.on(()=>ui.refresh());store.connect();last=performance.now();if(!G.manual)requestAnimationFrame(loop);}
 // Tilt steering is always shown sideways. If the phone itself won't turn (rotation lock, iPhone Safari) the page is turned instead,
 // and if it turns by itself in the middle of a corner the picture stays put for the driver.
 let rot=0,vw=innerWidth,vh=innerHeight;const wantSide=()=>touch&&G.ctl()=='tilt'&&tilt.state=='on'&&['run','done','replay'].includes(G.state);
@@ -115,13 +117,14 @@ function lineStep(dt){const H=getHot();if(LV.play&&!LV.drag)LV.t=(LV.t+dt*LV.rat
   for(const s of world.hotLabels)s.visible=LV.cam=='over';world.hot.children[1].visible=world.hot.children[2].visible=LV.cam=='over';world.follow(hk.x,hk.y,hk.z);draw(hk);ui.line(LV,H);}
 {const c=$('gl'),P=new Map();let pd=0;c.addEventListener('pointerdown',e=>{if(G.state!='line')return;LV.held=true;P.set(e.pointerId,[e.clientX,e.clientY]);c.setPointerCapture(e.pointerId);});c.addEventListener('pointermove',e=>{const q=P.get(e.pointerId);if(!q)return;const dx=e.clientX-q[0],dy=e.clientY-q[1];P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==1){LV.yaw-=dx*.006;LV.pitch=clamp(LV.pitch+dy*.005,.14,1.5);}else{const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)LV.dist=clamp(LV.dist*pd/d,.22,1.4);pd=d;}});for(const k of['pointerup','pointercancel'])c.addEventListener(k,e=>{P.delete(e.pointerId);pd=0;});c.addEventListener('wheel',e=>{if(G.state!='line')return;e.preventDefault();LV.dist=clamp(LV.dist*Math.exp(e.deltaY*.001),.22,1.4);},{passive:false});}
 // ---- opening film ----
-let film=null;G.film=()=>film;const intro=()=>{film=makeIntro({G,scene,world,cam,set,snd,ui,snap:()=>{camS.snap=true;fx.clear();},view:(v,c)=>{view=v;cut=!!c;camS.snap=false;},idle:()=>{renderer.setRenderTarget(null);renderer.setClearColor(0x050506,1);renderer.clear();},drive:dt=>{const S=G.S;autopilot(S.p,.96,inp);S.update(dt,inp);fx.step(dt);},pose:(dt,first)=>G.S.k.forEach((o,i)=>pose(karts[i],o,dt,first&&!i)),place:(m,k,dt)=>place(m,k,dt,{}),shoot,draw:k=>{world.follow(k.x,k.y,k.z);draw(k);},done:()=>{demo();ui.show('drive');}});return film.open();};
+// studio access for rendering the film; not in the published build
+if(typeof __PROD__=='undefined')G.kit=()=>({mir:v=>{if(!v){if(mirror)G._m=mirror;mirror=null;}else mirror=G._m||mirror;},G,THREE,scene,world,cam,set,renderer,post:()=>post,fx,karts:()=>karts,setKarts,snap:()=>{camS.snap=true;},view:(v,c)=>{view=v;cut=!!c;camS.snap=false;},drive:dt=>{const S=G.S;autopilot(S.p,.96,inp);S.update(dt,inp);fx.step(dt);},pose:(m,k,dt,f)=>pose(m,k,dt,f),place,shoot,draw:k=>{world.follow(k.x,k.y,k.z);draw(k);}});
 // ---- loop ----
 function draw(k){if(!post){renderer.render(scene,cam);return;}const now=performance.now(),dt=clamp((now-lastDraw)/1000,.006,.1);lastDraw=now;if(k)mePos.set(k.x,k.y+.45,k.z);const n=world.time=='evening',su=world.time=='sunset';
   cam.updateMatrixWorld();if(mirror)mirror.render(scene,cam,k?k.y:0,post);else world.U.uRk.value=0;post.render(scene,cam,{exposure:world.exposure,dt,adapt:n?.12:view=='over'?0:.5,key:world.key,blur:set.blur?clamp((1/190)/dt,0,.6)*(view=='wall'?.18:1):0,first:view=='cockpit'||view=='nose'||!!FIX[view],visor:set.visor&&view=='cockpit',me:mePos,sunDir:world.dir,sunStrength:n?0:su?.9:.35,bloom:n?.16:su?.075:.045,th:n?1.1:su?2.6:3.4,heat:world.time=='day'?.00013:0,cut,head:view=='cockpit'?hd.v:zero,punch:su?1.13:1.04,contact:n||su?0:1});}
 function pose(m,k,dt,first){k.mesh=m;const far=Math.hypot(cam.position.x-k.x,cam.position.z-k.z)*cam.fov>(lo?1700:3000);if(m.userData.far!=far){m.userData.far=far;for(const q of m.userData.small)q.visible=!far;}const T=G.S.T,i=mod(k.prog??0,T.n)|0,al=Math.cos(k.th-T.h[i]);m.userData.update({x:k.x,y:k.y,z:k.z,th:k.th,steer:k.steer,v:k.v,ax:k.ax,ay:k.ay,thr:k.thr,brk:k===G.S.k[0]&&G.state!='line'?G.S.p.brk:k.brk,locked:k===G.S.k[0]&&G.S.p.locked,pitch:Math.atan(T.grade[i]*al),bump:k.bump||0},dt,first,far);m.updateMatrixWorld();}
 function step(dt){const S=G.S;
-  if(G.state=='intro'){film.frame(dt);return;}if(G.state=='gate')return;
+  
   if(G.state=='line'){lineStep(dt);return;}
   if(rep){replayStep(dt);return;}
   if(G.state=='run'&&!paused){readInput(dt);S.update(dt,inp);const q=S.p;stuck=S.phase=='run'&&q.vx<.8&&!q.rev&&inp.thr>.4?stuck+dt:0;if(stuck>2.4&&S.time>3){stuck=0;G.recover();ui.flash('Back on track',1200);}}

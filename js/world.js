@@ -250,7 +250,7 @@ gl_FragColor=vec4(c,1.);
       // under the bridge
       const b0=P([I.x[302],I.z[302]]);{const g=x.createRadialGradient(b0[0],b0[1],0,b0[0],b0[1],9*k);g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(.45,'rgba(0,0,0,.36)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(b0[0],b0[1],9*k,0,7);x.fill();}
       const t=new THREE.CanvasTexture(c);t.flipY=false;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;aoC[id]=t;}U.uAO.value=aoC[id];}
-  W.mirrorHide=[sky,W.far];g.traverse(o=>{if(o.isMesh&&[M.road,M.gnd,M.gndR,M.hatch,M.line,M.tile,M.kerb].includes(o.material))W.mirrorHide.push(o);});
+  W.mirrorHide=[sky,W.far,W.glow];g.traverse(o=>{if(o.isMesh&&[M.road,M.gnd,M.gndR,M.hatch,M.line,M.tile,M.kerb].includes(o.material))W.mirrorHide.push(o);});
   W.follow=(x,y,z)=>{for(const [a,b,s] of W.lod){const n=Math.hypot(s.center.x-x,s.center.z-z)-s.radius<(lo?14:28);if(a.visible!=n){a.visible=n;b.visible=!n;}}const s=2*R/ms*4;sun.target.position.set(Math.round(x/s)*s,y,Math.round(z/s)*s);sun.position.copy(sun.target.position).addScaledVector(W.dir,95);U.uFC.value.copy(sun.target.position);};
   // coloured driving-line aid
   W.lineMesh={};for(const T of[I,D]){const C=[],col=(s)=>{const i=mod(s,T.n),a=(T.v[mod(i+2,T.n)]**2-T.v[mod(i-2,T.n)]**2)/8;return a<-1.3?[.95,.09,.07]:a<.12?[1,.72,.06]:[.06,.85,.24];};

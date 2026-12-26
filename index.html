@@ -10,9 +10,9 @@
 <link rel="stylesheet" href="css/site.css">
 </head><body class="loading">
 <canvas id="gl" aria-label="3D view of the circuit"></canvas>
-<div id="load"><div><strong>Kartdrome Trainer</strong><p id="loadt">Opening the gates</p><span><i id="bar"></i></span><div class="lg"><button id="lgo">Play the intro</button><button id="lsk">Straight to the game</button></div></div></div>
+<div id="load"><div><strong>Kartdrome Trainer</strong><p id="loadt">Opening the gates</p><span><i id="bar"></i></span></div></div>
 
-<div id="intro" aria-label="Opening film"><i class="bar t"></i><i class="bar b"></i><div id="itr"></div><p id="icap" aria-live="polite"></p><div class="lamps"><i></i><i></i><i></i><i></i><i></i></div><div class="clk"><strong id="iclk">0:00.000</strong><span id="ikm"></span></div><div class="end"><p>The lap to beat</p><button class="btn red" id="ient">Enter the circuit</button></div><button id="iskip">Skip</button></div>
+<div id="intro" aria-label="Opening film"><div id="ibox"><video id="film" playsinline preload="auto" disablepictureinpicture></video><p id="icap" aria-live="polite"></p><div id="icard"><div><strong>0:00.000</strong><p>The clock is waiting for you.</p></div><button class="btn red" id="ient">Set my time</button></div></div><button id="iplay" aria-label="Play the film">Play</button><button id="isnd" hidden>Tap for sound</button><button id="iskip">Skip</button></div>
 <nav id="nav" aria-label="Pages"><button data-tab="drive">Drive</button><button data-tab="laps">Best laps</button><button data-tab="line">Optimal lap</button><button data-tab="improve">Improve</button><button data-tab="track">Track</button><button data-tab="tips">Tips</button><claude-share></claude-share></nav>
 <main id="page"></main>
 
@@ -36,5 +36,6 @@
 <div id="rep"><div id="wipe"><i></i><i></i><i></i></div><b id="slo" hidden>Slow motion</b><div id="lt3"></div><span id="rsp"></span>
   <div class="rc"><div id="rbar"><div id="rcl"></div><i id="rpos"></i></div><div class="row"><button class="btn" data-act="rprev">Previous</button><button class="btn red" id="rplay" data-act="rplay">Pause</button><button class="btn" data-act="rnext">Next</button><button class="btn" id="rslow" data-act="rslow" aria-label="Speed">1×</button><div class="seg rvs" role="group" aria-label="View"><button data-rv="auto" aria-pressed="true">TV</button><button data-rv="cockpit" aria-pressed="false">First person</button><button data-rv="chase" aria-pressed="false">Third person</button></div><button class="btn" data-act="rfoc">Next driver</button><button class="btn" data-act="rclose">Close</button></div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/intro.js"></script>
 <script type="module" src="js/main.js"></script>
 </body></html>
