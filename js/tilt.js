@@ -1,12 +1,15 @@
 // Steering by turning the phone like a wheel. Reads gravity, so it works however far back the phone is leaned.
 const D=Math.PI/180;
-export const tilt={state:'unknown',why:'',raw:0,zero:0,seen:0,P:null,_l:null,
+export const tilt={hold:90,flip:0,
+  // how the phone is held (90: top edge to the left, 270: to the right), and how far the page must turn to stay upright for that
+  os(){return((screen.orientation?.angle??window.orientation??0)%360+360)%360;},view(){return(this.hold-this.os()+360)%360;},
+  state:'unknown',why:'',raw:0,zero:0,seen:0,P:null,_l:null,
   // roll of the screen's horizontal axis, right side down = positive, in degrees
   angle(b,g,scr){b*=D;g*=D;const x=Math.cos(b)*Math.sin(g),y=-Math.sin(b),a=scr*D;return Math.asin(Math.max(-1,Math.min(1,x*Math.cos(a)-y*Math.sin(a))))/D;},
   async init(on){this.on=on;if(!('DeviceOrientationEvent'in window)){this.set('off','none');return;}
     try{this.P=await window.claude?.use?.('permissions');const s=await this.P?.state?.('motion');if(s=='unavailable')this.set('off','app');else if(s=='denied')this.set('off','denied');else if(s=='granted')this.set('ready');else if(this.P)this.set('ask');}catch(e){}},
   set(s,w=''){if(this.state==s&&this.why==w)return;this.state=s;this.why=w;this.on?.(s);},
-  listen(){if(this._l)return;this._l=e=>{if(e.gamma==null||e.beta==null)return;const s=screen.orientation?.angle??((window.orientation||0)+360)%360,a=this.angle(e.beta,e.gamma,s);this.raw=this.seen?this.raw+(a-this.raw)*.45:a;this.seen=performance.now();if(this.state=='off'&&this.why=='quiet'){this.centre(true);this.set('on');}};addEventListener('deviceorientation',this._l);},
+  listen(){if(this._l)return;this._l=e=>{if(e.gamma==null||e.beta==null)return;const s=this.os();if(s==90||s==270)this.hold=s;const b=e.beta*D,g=e.gamma*D,gx=Math.cos(b)*Math.sin(g);if(!this.seen&&s!=90&&s!=270)this.hold=gx>.25?270:90;const up=this.hold==90?-gx:gx;if(up<-.55){if(++this.flip>25){this.hold=360-this.hold;this.flip=0;this.seen=0;}}else this.flip=0;const a=this.angle(e.beta,e.gamma,this.hold);this.raw=this.seen?this.raw+(a-this.raw)*.45:a;this.seen=performance.now();if(this.state=='off'&&this.why=='quiet'){this.centre(true);this.set('on');}};addEventListener('deviceorientation',this._l);},
   // call from a tap: browsers only show their question then
   enable(){if(this.state=='on'&&performance.now()-this.seen<1500)return Promise.resolve(true);if(this.state=='off'&&this.why!='quiet')return Promise.resolve(false);
     const E=[window.DeviceOrientationEvent,window.DeviceMotionEvent].find(q=>typeof q?.requestPermission=='function');

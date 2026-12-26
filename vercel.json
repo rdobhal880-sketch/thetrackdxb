@@ -1,1 +1,19 @@
-{"headers":[{"source":"/tex/(.*)","headers":[{"key":"Cache-Control","value":"public, max-age=604800"}]},{"source":"/(js|css)/(.*)","headers":[{"key":"Cache-Control","value":"public, max-age=0, must-revalidate"}]},{"source":"/(.*)","headers":[{"key":"Permissions-Policy","value":"accelerometer=(self), gyroscope=(self), magnetometer=(self)"}]}]}
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "framework": null,
+  "headers": [
+    {"source": "/(.*)", "headers": [
+      {"key": "Content-Security-Policy", "value": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests"},
+      {"key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload"},
+      {"key": "X-Content-Type-Options", "value": "nosniff"},
+      {"key": "X-Frame-Options", "value": "DENY"},
+      {"key": "Referrer-Policy", "value": "no-referrer"},
+      {"key": "Cross-Origin-Opener-Policy", "value": "same-origin"},
+      {"key": "Cross-Origin-Resource-Policy", "value": "same-origin"},
+      {"key": "Permissions-Policy", "value": "accelerometer=(self), gyroscope=(self), magnetometer=(self), fullscreen=(self), gamepad=(self), autoplay=(self), camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), hid=(), midi=(), display-capture=()"}
+    ]},
+    {"source": "/(a|font)/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]},
+    {"source": "/(tex|snd)/(.*)", "headers": [{"key": "Cache-Control", "value": "public, max-age=604800"}]}
+  ]
+}
