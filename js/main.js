@@ -15,7 +15,7 @@ import {initUI} from './ui.js';
 import {tilt} from './tilt.js';
 const $=i=>document.getElementById(i),V=THREE.Vector3,touch=matchMedia('(pointer:coarse)').matches,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 store.load();
-const set=Object.assign({layout:'intl',mode:'practice',tod:'sunset',easy:1,medium:1,hard:1,names:{},laps:5,minutes:5,grid:'mid',assist:1,music:true,mvol:50,evol:80,fov:106,head:100,shake:60,line:true,cones:true,coach:true,ghost:false,cam:'cockpit',weight:70,visor:true,blur:true,pedals:'thumb',sens:1,kart:7,name:'You',auto:false,sound:true,quality:'auto',corner:0,rivals:false,swap:false},store.settings);if(!set.v2){set.cam='cockpit';set.quality='auto';set.v2=1;store.set('cam','cockpit');store.set('quality','auto');store.set('v2',1);}
+const set=Object.assign({layout:'intl',mode:'practice',tod:'sunset',easy:1,medium:1,hard:1,names:{},laps:5,minutes:5,grid:'mid',assist:1,music:true,vib:true,mvol:50,evol:80,fov:106,head:100,shake:60,line:true,cones:true,coach:true,ghost:false,cam:'cockpit',weight:70,visor:true,blur:true,pedals:'thumb',sens:1,kart:7,name:'You',auto:false,sound:true,quality:'auto',corner:0,rivals:false,swap:false},store.settings);if(!set.v2){set.cam='cockpit';set.quality='auto';set.v2=1;store.set('cam','cockpit');store.set('quality','auto');store.set('v2',1);}
 if(!set.v5){set.v5=1;set.pick=false;set.pedals='thumb';for(const k of['v5','pick','pedals'])store.set(k,set[k]);}
 if(!set.v6){set.v6=1;if(set.assist==2||set.assist==null)set.assist=1;for(const k of['v6','assist'])store.set(k,set[k]);}
 if(!set.v3){set.v3=1;set.assist=1;if(!['tilt','thumb','arrows'].includes(set.pedals))set.pedals='thumb';for(const k of['v3','assist','pedals'])store.set(k,set[k]);}
@@ -130,7 +130,7 @@ function step(dt){const S=G.S;
   else if(G.state=='done'&&!paused){autopilot(S.p,.6,inp);S.p.step(Math.min(dt,.02),inp.steer,inp.thr*.6,inp.brk);S.sync();}
   if(paused){place(camMode,S.k[0],0,{});draw(S.k[0]);return;}
   const me=S.k[0],first=camMode=='cockpit'&&G.state=='run';me.bump=S.p.surf==3?Math.sin(performance.now()*.08)*.008:0;S.k.forEach((k,i)=>pose(karts[i],k,dt,first&&!i));
-  const p=S.p;if(G.state=='run'){const sand=p.surf==0;fx.skid(me,me.v>3&&sand?.8:me.v>4?clamp((p.slipR-.09)*9+(p.locked?.7:0),0,1):0,sand);fx.wheels(me,p.surf,p.slipR,p.locked,dt);}
+  const p=S.p;if(G.state=='run'){if(touch&&set.vib&&navigator.vibrate&&(vibT-=dt)<=0){const h=p.hit>1?70:p.locked?22:p.surf==3&&me.v>4?14:sand0(p)&&me.v>4?10:p.slipR>.16&&me.v>5?9:0;if(h){try{navigator.vibrate(h);}catch(e){}vibT=h>50?.3:.075;}}const sand=p.surf==0;fx.skid(me,me.v>3&&sand?.8:me.v>4?clamp((p.slipR-.09)*9+(p.locked?.7:0),0,1):0,sand);fx.wheels(me,p.surf,p.slipR,p.locked,dt);}
   fx.step(dt);
   // ghost: the fastest line at reference pace, or your own best
   const gb=store.best[S.T.id];ghost.visible=false;if(G.state=='run'&&set.ghost&&S.mode!='race'&&me.cur.t0!=null){const t=S.time-me.cur.t0,T=S.T;let s=-1,d=0;if(gb){let a=0,b=gb.dt.length-1;while(b-a>1){const m=(a+b)>>1;gb.dt[m]<=t?a=m:b=m;}const f=(t-gb.dt[a])/((gb.dt[b]-gb.dt[a])||1);if(f<=1.5){s=(a+f)*3;d=gb.dd[a]+(gb.dd[b]-gb.dd[a])*clamp(f,0,1);}}else{let a=0,b=T.n-1;while(b-a>1){const m=(a+b)>>1;T.t[m]<=t?a=m:b=m;}s=a+(t-T.t[a])/((T.t[b]-T.t[a])||1);d=sample(T,T.d,s);}
@@ -139,7 +139,7 @@ function step(dt){const S=G.S;
   else if(G.state=='done')place('tv',me,dt,{});else place(camMode,me,dt,{surf:p.surf,back:key.KeyV||tc.back,look:(key.KeyE?.9:0)-(key.KeyQ?.9:0),down:key.KeyX,pitch:Math.atan(sample(S.T,S.T.grade,p.loc.s))});
   world.follow(f.x,f.y,f.z);draw(f);
   if(G.state=='run'){ui.tick(S,dt,inp);const near=S.k.slice(1).map(k=>({rpm:k.rpm||1800,thr:k.thr||0,dist:Math.hypot(k.x-me.x,k.z-me.z)})).sort((a,b)=>a.dist-b.dist).slice(0,2);snd.update({rpm:me.rpm,thr:p.thr,v:me.v,slip:p.slip,surf:p.surf},near,camMode=='cockpit');mus.open(me.v,S.phase=='run');}}
-let stuck=0,slowN=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000);last=t;if(document.hidden)return;if(resize.d||touch){resize.d=0;resize();}step(dt);
+let stuck=0,slowN=0,vibT=0;const sand0=p=>p.surf==0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000);last=t;if(document.hidden)return;if(resize.d||touch){resize.d=0;resize();}step(dt);
   if(set.quality=='auto'&&!low&&G.state!='line'&&!rep&&G.state!='load')ql.frame(dt,t);}
 let warm=60;
 // ---- replay ----

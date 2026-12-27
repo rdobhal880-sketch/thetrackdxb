@@ -30,7 +30,7 @@ export class Kart{
     const T=this.T,k=this.K,p=k.p,m=this.m,A=this.assist,v=Math.max(0,this.vx),c=Math.cos(this.th),n=Math.sin(this.th),rel=this.th-T.h[this.loc.i],lc=Math.cos(rel),ls=Math.sin(rel);
     this.help=A>1?this.brakeHelp():0;if(this.help>.05){brk=Math.max(brk,this.help);thr=0;}
     // every wheel stands on its own surface: tarmac, kerb, painted run-off or sand
-    let drag=0,off=0;for(let i=0;i<4;i++){const fx=i>1?-p.b:p.a,fy=(i&1?.5:-.5)*(i>1?p.tr:p.tf),q=this.at(this.x+fx*c-fy*n,this.z+fx*n+fy*c,this.loc.d+fx*ls+fy*lc),S=SURF[q]||SURF[1];k.mu[i]=S.mu;drag+=S.drag*.035;off+=q==0;}this.surf=off>1?0:this.surface();
+    this.od=(this.od||0)+v*dt;let drag=0,off=0;for(let i=0;i<4;i++){const fx=i>1?-p.b:p.a,fy=(i&1?.5:-.5)*(i>1?p.tr:p.tf),q=this.at(this.x+fx*c-fy*n,this.z+fx*n+fy*c,this.loc.d+fx*ls+fy*lc),S=SURF[q]||SURF[1];k.mu[i]=S.mu;k.kz[i]=q==3?.20*Math.sin(this.od*25.13+i*1.7):0;drag+=S.drag*.035;off+=q==0;}this.surf=off>1?0:this.surface();
     const mx=this.dMax(v),want=steer*mx,rate=(Math.abs(want)>Math.abs(this.steer)?3.2:4.4)*dt;this.steer+=Math.max(-rate,Math.min(rate,want-this.steer));
     this.thr+=(thr-this.thr)*Math.min(1,dt*14);this.brk+=(brk-this.brk)*Math.min(1,dt*20);
     const slope=-sample(T,T.grade,this.loc.s)*lc;let bf=this.brk*BRAKE,Mx=0,st=this.steer;const ar=Math.atan2(this.vy-p.b*this.r,Math.max(3,v)),over=Math.max(0,Math.abs(ar)-p.alR*1.15);

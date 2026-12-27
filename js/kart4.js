@@ -5,13 +5,13 @@ export const P4={L:1.06/*M*/,a:.61/*M centre of mass to front axle*/,b:.45/*M*/,
  rs:.55/*E rear share of side load transfer*/,KJ:620/*E load moved by the steering geometry, N per rad*/,sig:.16/*E metres to build grip*/,CdA:.56/*F*/,rho:1.18,Crr:.018/*F*/,slide:.16/*E grip lost when fully sliding*/,scrub:.5/*E*/};
 const G=9.81,cl=(x,a,b)=>x<a?a:x>b?b:x;
 export class Kart4{
-  constructor(m=235,p){this.p=p?{...P4,...p}:P4;this.m=m;this.N=[0,0,0,0];this.f=[[0,0],[0,0],[0,0],[0,0]];this.q=[0,0,0,0];this.mu=[1,1,1,1];this.reset(0);}
+  constructor(m=235,p){this.p=p?{...P4,...p}:P4;this.m=m;this.N=[0,0,0,0];this.f=[[0,0],[0,0],[0,0],[0,0]];this.q=[0,0,0,0];this.mu=[1,1,1,1];this.kz=[0,0,0,0];this.reset(0);}
   reset(u){this.u=u;this.v=0;this.r=0;this.w=u/this.p.Rr;this.ax=0;this.ay=0;this.lock=false;for(const f of this.f)f[0]=f[1]=0;this.loads(0);}
   // weight on each wheel, FL FR RL RR: standing, plus braking and cornering transfer, plus the front geometry that lifts the inside rear
   loads(st){const p=this.p,m=this.m,W=m*G,T=m*this.ay*p.h/((p.tf+p.tr)/2),Q=m*this.ax*p.h/p.L,f=(W*p.b/p.L-Q)/2,r=(W*p.a/p.L+Q)/2,J=p.KJ*st*Math.min(1,Math.abs(this.u)/2),N=this.N;
     N[0]=f+(1-p.rs)*T-J;N[1]=f-(1-p.rs)*T+J;N[2]=r+p.rs*T+J;N[3]=r-p.rs*T-J;
     for(let k=0;k<4;k++){const i=k==0?3:k==1?2:k==2?1:0,o=i^1;if(N[i]<0){const x=-N[i];N[i]=0;N[o]-=x;}}
-    for(let i=0;i<4;i++)if(N[i]<0)N[i]=0;return N;}
+    for(let i=0;i<4;i++)N[i]=N[i]<0?0:N[i]*(1+this.kz[i]);return N;}
   // drive and brake in newtons at the tyre; Mx: extra turning moment from the driving aids
   step(dt,st,drive,brake,slope=0,drag=0,Mx=0){const p=this.p,m=this.m,N=this.loads(st),N0=m*G/4,t=Math.tan(st),dl=Math.atan(p.L*t/(p.L+p.tf/2*t)),dr=Math.atan(p.L*t/(p.L-p.tf/2*t));let Fx=0,Fy=0,Mz=Mx,rx=0;
     for(let i=0;i<4;i++){const rear=i>1,x=rear?-p.b:p.a,y=(i&1?.5:-.5)*(rear?p.tr:p.tf),D=i==0?dl:i==1?dr:0,vx=this.u-this.r*y,vy=this.v+this.r*x,c=D?Math.cos(D):1,s=D?Math.sin(D):0,lx=vx*c+vy*s,ly=-vx*s+vy*c,V=Math.max(1.2,Math.abs(lx));
