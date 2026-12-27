@@ -9,7 +9,7 @@ import {autopilot,rpmOf} from './physics.js';import {Quality,LEVELS} from './qua
 import {buildWorld} from './world.js';
 import {makeKart,setAO} from './kart.js';
 import {KAO} from './kartao.js';
-import {Sound,Music} from './audio.js';
+import {Sound,Music} from './audio.js';import {FX} from './fx.js';
 import {store} from './store.js';
 import {initUI} from './ui.js';
 import {tilt} from './tilt.js';
@@ -37,7 +37,7 @@ async function boot(){const bar=(p,t)=>{$('bar').style.width=p+'%';$('loadt').te
   setAO(KAO);await bar(62,'Laying the tarmac');world=buildWorld(scene,renderer,lo,photos);await bar(78,'Fuelling the karts');
   if(!low)try{post=new Post(renderer,mob,photos.scr);}catch(e){post=null;}
   if(post&&!mob)try{mirror=new Mirror(renderer,world,world.mirrorHide);}catch(e){mirror=null;}G._post=post;G._mir=mirror;if(set.quality=='auto')setLevel(lv,1);
-  fx=new FX();resize();addEventListener('resize',()=>{resize.d=1;});$('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();ui?.flash('The graphics stopped. Reload the page to carry on; your laps are saved.',60000);});applyTime(set.tod);ui=initUI(G);await bar(92,'Warming the tyres');demo();step(.016);if(post){const gl=renderer.getContext(),px=new Uint8Array(4);let sum=0;for(let i=1;i<8;i++){gl.readPixels(gl.drawingBufferWidth*i/8|0,gl.drawingBufferHeight*(i%3+1)/4|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);sum+=px[0]+px[1]+px[2];}if(!sum||gl.checkFramebufferStatus(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE)post=null;G.post=!!post;}await bar(96,'Checking the lights');warmUp();await bar(100,'Ready');
+  fx=new FX(scene,world,lo);resize();addEventListener('resize',()=>{resize.d=1;});$('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();ui?.flash('The graphics stopped. Reload the page to carry on; your laps are saved.',60000);});applyTime(set.tod);ui=initUI(G);await bar(92,'Warming the tyres');demo();step(.016);if(post){const gl=renderer.getContext(),px=new Uint8Array(4);let sum=0;for(let i=1;i<8;i++){gl.readPixels(gl.drawingBufferWidth*i/8|0,gl.drawingBufferHeight*(i%3+1)/4|0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);sum+=px[0]+px[1]+px[2];}if(!sum||gl.checkFramebufferStatus(gl.FRAMEBUFFER)!=gl.FRAMEBUFFER_COMPLETE)post=null;G.post=!!post;}await bar(96,'Checking the lights');warmUp();await bar(100,'Ready');
   if(window.FILM)await window.FILM.done;$('load')?.classList.add('gone');setTimeout(()=>$('load')?.remove(),700);G.state='menu';ui.show(location.hash.slice(1)||'drive');store.on(()=>ui.refresh());store.connect();last=performance.now();if(!G.manual)requestAnimationFrame(loop);}
 // Tilt steering is always shown sideways. If the phone itself won't turn (rotation lock, iPhone Safari) the page is turned instead,
 // and if it turns by itself in the middle of a corner the picture stays put for the driver.
@@ -50,13 +50,7 @@ function warmUp(){const L=[],S0=G.S.k[0];scene.traverse(o=>{if(o.isLight||o.isCa
 G.programs=()=>renderer.info.programs.length;
 G.applyTime=t=>{applyTime(t);};G.setLayout=id=>{if(G.state=='menu')demo();};G.layoutBack=()=>world.setLayout(set.layout);
 // ---- tyre marks, dust ----
-let fx;class FX{constructor(){const N=this.N=700,g=new THREE.BufferGeometry();this.p=new Float32Array(N*12);this.c=new Float32Array(N*16);const ix=[];for(let i=0;i<N;i++){const a=i*4;ix.push(a,a+1,a+2,a+1,a+3,a+2);}g.setAttribute('position',new THREE.BufferAttribute(this.p,3));g.setAttribute('color',new THREE.BufferAttribute(this.c,4));g.setIndex(ix);
-    this.sk=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-7,polygonOffsetUnits:-14,side:2}));this.sk.frustumCulled=false;this.sk.userData.noBake=1;scene.add(this.sk);this.i=0;this.lastP=[null,null];
-    const M=this.M=70,q=new THREE.BufferGeometry();this.pp=new Float32Array(M*3).fill(-99);this.pv=[];this.pl=new Float32Array(M);this.pc=new Float32Array(M*4);q.setAttribute('position',new THREE.BufferAttribute(this.pp,3));q.setAttribute('color',new THREE.BufferAttribute(this.pc,4));this.pt=new THREE.Points(q,new THREE.PointsMaterial({size:1.5,map:world.S.puff,vertexColors:true,transparent:true,depthWrite:false}));this.pt.frustumCulled=false;this.pt.userData.noBake=1;scene.add(this.pt);this.j=0;}
-  skid(k,a){for(const [w,sd] of[[0,-1],[1,1]]){const c=Math.cos(k.th),s=Math.sin(k.th),x=k.x-c*.45-s*sd*.515,z=k.z-s*.45+c*sd*.515,L=this.lastP[w];if(a>0&&L&&Math.hypot(x-L[0],z-L[1])<2){if(Math.hypot(x-L[0],z-L[1])<.18)continue;const i=this.i=(this.i+1)%this.N,ox=-s*.08,oz=c*.08,y=k.y+.012;this.p.set([L[0]-ox,L[2],L[1]-oz,L[0]+ox,L[2],L[1]+oz,x-ox,y,z-oz,x+ox,y,z+oz],i*12);for(let q=0;q<4;q++)this.c.set([.03,.03,.03,(q<2?L[3]:a)*.55],i*16+q*4);this.sk.geometry.attributes.position.needsUpdate=this.sk.geometry.attributes.color.needsUpdate=true;}this.lastP[w]=a>0?[x,z,k.y+.012,a]:null;}}
-  puff(x,y,z,sand,n){const i=this.j=(this.j+1)%this.M;this.pp.set([x,y+.12,z],i*3);this.pv[i]=[(Math.random()-.5)*1.4,.7+Math.random()*.8,(Math.random()-.5)*1.4];this.pl[i]=1;const d=world.time=='evening'?.35:1;this.pc.set(sand?[.78*d,.66*d,.48*d,n]:[.8*d,.8*d,.82*d,n*.45],i*4);}
-  step(dt){for(let i=0;i<this.M;i++)if(this.pl[i]>0){this.pl[i]-=dt*1.1;const v=this.pv[i];for(let q=0;q<3;q++)this.pp[i*3+q]+=v[q]*dt;this.pc[i*4+3]*=1-dt*1.9;if(this.pl[i]<=0)this.pp[i*3+1]=-99;}this.pt.geometry.attributes.position.needsUpdate=this.pt.geometry.attributes.color.needsUpdate=true;}
-  clear(){this.c.fill(0);this.sk.geometry.attributes.color.needsUpdate=true;this.pp.fill(-99);}}
+let fx;
 // ---- sessions ----
 function setKarts(list){for(const k of karts){scene.remove(k);k.userData.dispose?.();}karts=list.map((k,i)=>{const m=makeKart(world.S,{number:k.number,helmet:k.helmet,hi:!low&&!i,phys:!low&&(!mob||!i)});m.userData.noBake=1;scene.add(m);return m;});
   if(!ghost){ghost=makeKart(world.S,{number:'',helmet:0,hi:false});ghost.userData.noBake=1;const mt=new THREE.MeshBasicMaterial({color:0x58d5ff,transparent:true,opacity:.2,depthWrite:false});ghost.traverse(o=>{if(o.isMesh){o.material=mt;o.castShadow=false;}});scene.add(ghost);}ghost.visible=false;fx.clear();}
@@ -136,7 +130,7 @@ function step(dt){const S=G.S;
   else if(G.state=='done'&&!paused){autopilot(S.p,.6,inp);S.p.step(Math.min(dt,.02),inp.steer,inp.thr*.6,inp.brk);S.sync();}
   if(paused){place(camMode,S.k[0],0,{});draw(S.k[0]);return;}
   const me=S.k[0],first=camMode=='cockpit'&&G.state=='run';me.bump=S.p.surf==3?Math.sin(performance.now()*.08)*.008:0;S.k.forEach((k,i)=>pose(karts[i],k,dt,first&&!i));
-  const p=S.p;if(G.state=='run'){fx.skid(me,me.v>4&&p.surf>0?clamp((p.slipR-.09)*9,0,1):0);if(me.v>3&&(p.surf==0&&Math.random()<.6||p.slipR>.14&&Math.random()<.3))fx.puff(me.x-Math.cos(me.th)*.6,me.y,me.z-Math.sin(me.th)*.6,p.surf==0,p.surf==0?.5:.5);}
+  const p=S.p;if(G.state=='run'){const sand=p.surf==0;fx.skid(me,me.v>3&&sand?.8:me.v>4?clamp((p.slipR-.09)*9+(p.locked?.7:0),0,1):0,sand);fx.wheels(me,p.surf,p.slipR,p.locked,dt);}
   fx.step(dt);
   // ghost: the fastest line at reference pace, or your own best
   const gb=store.best[S.T.id];ghost.visible=false;if(G.state=='run'&&set.ghost&&S.mode!='race'&&me.cur.t0!=null){const t=S.time-me.cur.t0,T=S.T;let s=-1,d=0;if(gb){let a=0,b=gb.dt.length-1;while(b-a>1){const m=(a+b)>>1;gb.dt[m]<=t?a=m:b=m;}const f=(t-gb.dt[a])/((gb.dt[b]-gb.dt[a])||1);if(f<=1.5){s=(a+f)*3;d=gb.dd[a]+(gb.dd[b]-gb.dd[a])*clamp(f,0,1);}}else{let a=0,b=T.n-1;while(b-a>1){const m=(a+b)>>1;T.t[m]<=t?a=m:b=m;}s=a+(t-T.t[a])/((T.t[b]-T.t[a])||1);d=sample(T,T.d,s);}
