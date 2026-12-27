@@ -1,8 +1,8 @@
 Kartdrome Trainer. Code, design and music: all rights reserved. Unofficial fan project, not connected to Dubai Autodrome, Dubai Kartdrome or Sodi.
 
 Surface photos and skies: Poly Haven and ambientCG, CC0.
-People in the opening film: made from the MakeHuman base mesh, CC0. They are invented characters.
-Opening music: original composition, performed with VSCO 2 Community Edition orchestral recordings, CC0.
+Opening film: made with this game's own 3D scene. Helmets, karts and drivers are original designs.
+Music: the opening score and the race music are original compositions. Orchestra recordings: VSCO 2 Community Edition, CC0. The electronic parts are synthesised.
 
 three.js:
 The MIT License
