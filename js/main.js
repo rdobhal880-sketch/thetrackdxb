@@ -30,7 +30,7 @@ async function boot(){const bar=(p,t)=>{$('bar').style.width=p+'%';$('loadt').te
   // shaders are compiled by the graphics driver in the background where the browser allows it, instead of freezing the page
   const compile=async(o,c,to)=>{const was=renderer.getRenderTarget();renderer.setRenderTarget(to);let p;try{p=renderer.compileAsync(o,c);}catch(e){}renderer.setRenderTarget(was);await Promise.race([p,breathe(20000)]).catch(()=>{});for(const q of renderer.info.programs)if(!q.okd){q.okd=1;const t=performance.now();q.getUniforms();q.getAttributes();if(performance.now()-t>3)await breathe(6);}};
   try{await bar(12,'Starting the engine');renderer=new THREE.WebGLRenderer({canvas:$('gl'),antialias:low,powerPreference:'high-performance'});}
-  catch(e){$('loadt').textContent='This browser has 3D graphics switched off, so the circuit can’t be drawn. Try Chrome, Edge or Safari with hardware acceleration on.';return;}
+  catch(e){$('loadt').textContent='This browser has 3D graphics switched off, so the circuit can’t be drawn. Try Chrome, Edge or Safari with hardware acceleration on.';window.FILM?.done.then(()=>window.FILM.shown());return;}
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.AgXToneMapping;renderer.info.autoReset=true;
   ql=new Quality(m=>store.set('auto5',set.auto5=m),setLevel,()=>{const S=G.S,q=G.state=='run'&&!paused&&S?.T;return G.state!='line'&&!rep&&(!q||Math.abs(sample(q,q.lk,S.p.loc.s+8))<.012);});const lv=set.quality=='auto'?ql.start(set.auto5):5;pr=Math.min(devicePixelRatio||1,low?1:LEVELS[lv][mob?1:0]);renderer.setPixelRatio(pr);scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(62,1,.055,2600);
   try{await Promise.race([document.fonts?.load?.('italic 800 40px Kanit'),new Promise(r=>setTimeout(r,1500))]);}catch(e){}
@@ -205,4 +205,4 @@ function replayStep(dt){const R=rep,S=R.S,A=S.rec,end=A.at(-1)[0];if(R.play){R.t
   if(R.play&&R.sp==1)snd.update({rpm:rpmOf(k.v,.8),thr:.7,v:k.v,slip:0,surf:1},[],false);else snd.update(null);}
 G.debug={post:()=>post,r:()=>renderer,get cam(){return cam;},get scene(){return scene;},get world(){return world;},step,setCam:m=>{camMode=m;camS.snap=true;},get renderer(){return renderer;},draw,get karts(){return karts;},set manual(v){G.manual=v;},inp};
 if(typeof __PROD__=='undefined')window.TR=G;if(/[#&]manual/.test(location.hash)||window.__manual)G.manual=true;
-boot();
+boot().catch(e=>{console.error(e);const l=$('loadt');if(l)l.textContent='Something went wrong while loading. Reload the page to try again.';window.FILM?.done.then(()=>window.FILM.shown());});
