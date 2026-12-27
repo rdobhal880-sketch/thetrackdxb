@@ -22,7 +22,7 @@
   <ol id="board"></ol>
   <div id="mm"></div>
   <div id="btns"><button data-act="cam" aria-label="Change camera">Camera</button><button data-act="pause" aria-label="Pause">Pause</button></div>
-  <div id="speed"><div class="ped"><i id="brb"></i></div><div class="sv"><strong id="spd">0</strong><span id="spu">km/h</span><div class="rv"><i id="rev"></i></div></div><div class="ped g"><i id="thb"></i></div></div>
+  <div id="speed"><div class="ped"><i id="brb"></i></div><div class="sv"><b id="aid" hidden></b><strong id="spd">0</strong><span id="spu">km/h</span><div class="rv"><i id="rev"></i></div></div><div class="ped g"><i id="thb"></i></div></div>
   <div id="flash" role="status"></div>
   <div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div><span id="go"></span>
   <div id="touch"><div id="padL"><b class="pedal"><i></i><span></span></b><b class="slide"><i></i><b class="knob"></b></b><b class="arr"><i></i><i></i></b><em></em></div><div id="padR"><b class="pedal"><i></i><span></span></b><b class="slide"><i></i><b class="knob"></b></b><b class="arr"><i></i><i></i></b><em></em></div><button id="tback" aria-label="Look back">Look back</button><div id="stb"><i></i></div></div>
@@ -30,7 +30,7 @@
 </div>
 
 <div id="pausem" class="modal" hidden role="dialog" aria-label="Paused"><div><h2>Paused</h2><button class="btn red" data-act="resume">Carry on</button><button class="btn" data-act="recover">Put me back on track</button><div id="pctl"></div><button class="btn" data-act="restart">Restart</button><button class="btn" data-act="end">End session and see results</button><button class="btn" data-act="quit">Quit to menu</button><button class="lnk" data-act="fs">Full screen on or off</button>
-  <dl class="keys"><div><dt>Steer</dt><dd>Left and right arrows, or A and D</dd></div><div><dt>Throttle, brake</dt><dd>Up and down arrows, or W and S</dd></div><div><dt>Reverse</dt><dd>Hold the brake once you have stopped</dd></div><div><dt>Camera</dt><dd>C</dd></div><div><dt>Look back</dt><dd>V</dd></div><div><dt>Look left, right, down</dt><dd>Q, E, X</dd></div><div><dt>Back on track</dt><dd>R</dd></div></dl></div></div>
+  <dl class="keys"><div><dt>Steer</dt><dd>Left and right arrows, or A and D</dd></div><div><dt>Throttle, brake</dt><dd>Up and down arrows, or W and S</dd></div><div><dt>Reverse</dt><dd>Hold the brake once you have stopped</dd></div><div><dt>Camera</dt><dd>C</dd></div><div><dt>Look back</dt><dd>V</dd></div><div><dt>Look left, right, down</dt><dd>Q, E, X</dd></div><div><dt>Back on track</dt><dd>R</dd></div><div><dt>Music, tips</dt><dd>M, T</dd></div></dl></div></div>
 <div id="ask" class="modal" hidden role="dialog" aria-label="Session over"><div id="askb"></div></div>
 
 <div id="rep"><div id="wipe"><i></i><i></i><i></i></div><b id="slo" hidden>Slow motion</b><div id="lt3"></div><span id="rsp"></span>
