@@ -1,11 +1,11 @@
 // What stands around the circuit, placed from a 3D reconstruction of an onboard lap. All lettering is invented.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {pos,mod} from './track.js';
+import {pos,mod,getTips} from './track.js';
 import {tex,rnd} from './textures.js';
 const V=THREE.Vector3,cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')];};
 const grime=(x,w,h,n,a=.12)=>{for(let k=0;k<n;k++){const u=rnd()*w,l=h*(.1+rnd()*.7),g=x.createLinearGradient(0,0,0,l);g.addColorStop(0,`rgba(62,52,40,${rnd()*a})`);g.addColorStop(1,'rgba(62,52,40,0)');x.fillStyle=g;x.fillRect(u,rnd()*h*.3,1+rnd()*6,l);}};
-export function buildVenue({g,S,fx,add,I,height,lo,lampsP,banner}){
+export function buildVenue({g,S,fx,add,I,height,lo,lampsP,banner,layouts}){
   const Mt=THREE.MeshStandardMaterial,by={},M={},put=(k,q)=>{q=q.index?q.toNonIndexed():q;for(const a of Object.keys(q.attributes))if(!['position','normal','uv'].includes(a))q.deleteAttribute(a);(by[k]??=[]).push(q);return q;};
   const T=(c,o={})=>fx(new Mt({map:tex(c),roughness:.82,normalMap:S.conc_n,normalScale:new THREE.Vector2(.35,.35),side:2,...o}));
   // --- painted surfaces ---
@@ -54,11 +54,9 @@ export function buildVenue({g,S,fx,add,I,height,lo,lampsP,banner}){
   // --- marshal huts with orange parasols ---
   for(const [x,z] of[[92,-68],[73,-20.5],[24,-41],[-30,28],[86,18]]){const y=height(x,z);for(const [a,b] of[[-.9,-.9],[.9,-.9],[-.9,.9],[.9,.9]])bx('pale',x+a,y,z+b,.09,2.2,.09);const c=new THREE.ConeGeometry(2,.85,8,1);c.translate(x,y+2.6,z);put('orange',c);}
   // --- tyre markers at the corner tips: black stack with a yellow top, painted drums leading away from it ---
-  const pile=[];const tip=(s,sd,cols,off=1.35)=>{const o=pos(I,s,sd*(I.w[mod(s,I.n)]+off),{}),h=I.h[mod(s,I.n)],nx=-Math.sin(h)*sd,nz=Math.cos(h)*sd;const base=height(o.x,o.z)-.03;for(let k=0;k<3;k++)pile.push([o.x,base+k*.235,o.z,k==2?'#dba40a':'#1b1b1d',.47]);cols.forEach((c,i)=>{for(let j=0;j<3;j++){const q=i*3+j+1;for(let k=0;k<2;k++)pile.push([o.x+nx*q*.62+Math.cos(h)*.10*q*(i%2?1:-1)*.2,base+k*.29,o.z+nz*q*.62,c,.60]);}});};
-  const B='#20448e',R='#a81f27',Wt='#d6d3cb',O='#c4561f';
-  tip(244,-1,[B,Wt,R],1.6);tip(391,1,[R,O],1.5);tip(459,-1,[B,B],1.7);tip(712,-1,[O,O],1.6);tip(731,1,[B,Wt,R],1.6);tip(858,1,[O,B,Wt],1.7);tip(985,1,[O,B,R],1.6);tip(1038,-1,[B,B,Wt],1.6);tip(1063,1,[B,Wt,R],1.7);tip(1090,-1,[O,B],1.7);tip(1124,1,[B,Wt],1.7);
+  for(const id of['intl','drop']){const pile=[];for(const t of getTips(id))t.p.forEach((o,q)=>{const base=height(o[0],o[1])-.03;if(!q)for(let k=0;k<3;k++)pile.push([o[0],base+k*.235,o[1],k==2?'#dba40a':'#1b1b1d',.47]);else for(let k=0;k<2;k++)pile.push([o[0],base+k*.29,o[1],t.c[((q-1)/3|0)%t.c.length],.60]);});
   {const p=[];for(let t=0;t<2;t++){const y=t*.5;p.push([.27,y+.02],[.46,y+.03],[.5,y+.16],[.5,y+.36],[.46,y+.48],[.27,y+.49]);}const ge=new THREE.LatheGeometry(p.slice(0,6).map(q=>new THREE.Vector2(q[0],q[1]*.95)),lo?12:22),c=[],q=ge.attributes.position;for(let i=0;i<q.count;i++){const r=Math.hypot(q.getX(i),q.getZ(i)),k=r<.3?.2:.72+.28*Math.min(1,r*2);c.push(k,k,k);}ge.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
-    const m=fx(new Mt({map:S.conc_c,normalMap:S.conc_n,normalScale:new THREE.Vector2(.5,.5),vertexColors:true,roughness:.6,side:2})),im=new THREE.InstancedMesh(ge,m,pile.length),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();pile.forEach((p,i)=>{q4.setFromEuler(e.set((rnd()-.5)*.03,rnd()*6.28,(rnd()-.5)*.03));m4.compose(new V(p[0]+(rnd()-.5)*.03,p[1],p[2]+(rnd()-.5)*.03),q4,new V(p[4],p[4]==.47?.5:.62,p[4]));im.setMatrixAt(i,m4);im.setColorAt(i,col.set(p[3]).multiplyScalar(.75+rnd()*.3));});im.castShadow=im.receiveShadow=true;im.computeBoundingSphere();g.add(im);}
+    const m=fx(new Mt({map:S.conc_c,normalMap:S.conc_n,normalScale:new THREE.Vector2(.5,.5),vertexColors:true,roughness:.6,side:2})),im=new THREE.InstancedMesh(ge,m,pile.length),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),e=new THREE.Euler(),col=new THREE.Color();pile.forEach((p,i)=>{q4.setFromEuler(e.set((rnd()-.5)*.03,rnd()*6.28,(rnd()-.5)*.03));m4.compose(new V(p[0]+(rnd()-.5)*.03,p[1],p[2]+(rnd()-.5)*.03),q4,new V(p[4],p[4]==.47?.5:.62,p[4]));im.setMatrixAt(i,m4);im.setColorAt(i,col.set(p[3]).multiplyScalar(.75+rnd()*.3));});im.castShadow=im.receiveShadow=true;im.computeBoundingSphere();layouts[id].add(im);}}
   // yellow marker boards against the barriers on the way into the slow corners
   for(const [s,d] of[[918,-7.6],[938,-7.6],[1084,-7.4],[372,-7.2],[806,7]]){const o=pos(I,s,d,{}),q=new THREE.PlaneGeometry(1.25,.72);q.rotateY(-o.h-Math.PI/2);q.translate(o.x,o.y+.45,o.z);put('slow',q);}
   for(const k in by)add(mergeGeometries(by[k]),M[k],true,true);

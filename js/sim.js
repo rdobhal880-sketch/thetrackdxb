@@ -3,7 +3,7 @@ import {getTrack,sample,pos,locate,mod,wrapA,fmt,fmtS} from './track.js';
 import {Kart,KART,engineForce,rpmOf,autopilot,limit} from './physics.js';
 import {analyseCorner} from './coach.js';
 const G=9.81,DT=1/240;
-export const PEN={wrong:2,lost:1}; // seconds added when the kart is put back on the track
+export const PEN={wrong:2,lost:1,cut:1}; // seconds added when the kart is put back on the track
 const BUMP={r:.65,off:.42,e:.22,mu:.30,I:.155}; // two discs per kart, bounce, bumper friction, yaw inertia per kg
 export const LEVELS={easy:{name:'Easy',lo:1.13,hi:1.25,line:.55,err:.05,noise:.02},medium:{name:'Medium',lo:1.045,hi:1.1,line:.8,err:.018,noise:.011},hard:{name:'Hard',lo:.985,hi:1.02,line:.98,err:.005,noise:.005}};
 const NAMES=['Omar','Lina','Marco','Yusuf','Sofia','Kenji','Aisha','Leo','Priya','Tariq','Emma','Hugo','Noor','Diego','Zara','Felix'];
@@ -77,6 +77,8 @@ export class Session{
     if(lost>1.2&&back&&(al<-.2&&p.vx>.6||p.rev&&al>0&&lost>5)){W.w+=dt;if(W.w>.25&&!this.warned){this.warned=1;this.onWarn?.();}}else if(!back&&lost<1){W.w=0;this.warned=0;}
     if(lost>14||W.w>1.5||p.rev&&al>0&&lost>9){this.putBack('wrong',this.peak);return;}
     const out=Math.abs(p.loc.d)-sample(T,T.w,p.loc.s);W.l=out>2.6&&p.surf==0?W.l+dt:Math.max(0,W.l-dt*2);
+    // all four wheels over the edge on the inside of a corner, still moving: that is a cut
+    const kk=(T.k[p.loc.i]+T.k[(p.loc.i+4)%n]+T.k[(p.loc.i+n-4)%n])/3,cut=out>.72&&p.vx>5&&kk*p.loc.d>0&&Math.abs(kk)>.012;W.c=cut?(W.c||0)+dt:Math.max(0,(W.c||0)-dt*.5);if(W.c>.28&&this.clock-(this.cutAt??-9)>4){this.cutAt=this.clock;W.c=0;if(this.mode!='drill'){this.pen=(this.pen||0)+PEN.cut;if(me.cur.t0!=null)me.cur.t0-=PEN.cut;this.lapOff+=.5;}this.ev('cut',0,'Corner cut',3);this.onCut?.(this.mode=='drill'?0:PEN.cut);}
     // going nowhere although the driver is trying: pinned, beached, or pointing at a wall
     const still=Math.abs(p.vx)<.9&&Math.abs(p.vy)<.9,tries=inp.thr>.3||p.rev;W.s=still&&tries?W.s+dt:al<-.2&&p.vx<2?W.s+dt*.5:Math.max(0,W.s-dt*3);
     if(W.l>2.2||W.s>1.7)this.putBack('lost',Math.max(this.peak-6,Math.min(this.peak,me.prog)));}

@@ -17,3 +17,4 @@ Unofficial fan project, not connected to Dubai Autodrome or Sodi. Licences: `LIC
 - `Session.guard()` in `js/sim.js` puts a kart back: wrong way or a long reverse +2 s, stuck or lost in the sand +1 s. The seconds go on the lap clock and on the race time.
 - `Session.bump()` handles contact between any two karts: equal and opposite push, bumper friction, and a turn when the hit is off centre.
 - A quality change empties the canvas, so `ql.frame()` must run before `step()` in the loop, never after it.
+- `getTips()` in `js/track.js` is the one list of tyre rows inside the corners: it is drawn from there and hit from there. Never draw a tyre that is not in `getTips()` or `WALLS`. Four wheels over the inside of a corner costs +1 s.

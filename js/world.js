@@ -176,7 +176,7 @@ vec2 od=abs(wu-.5);float fl=mix(1.,texture2D(uFl,wu).r*3.7*smoothstep(.56,.47,ma
   for(const s of[1186,28,66]){const c=pos(I,s,-9.4,{}),h=I.h[mod(s,I.n)],pth=new THREE.CatmullRomCurve3([[0,0],[0,4.6],[.35,5.5],[1.3,5.9],[7.5,6]].map(([d,y])=>new V(c.x-Math.sin(h)*d,y,c.z+Math.cos(h)*d)));const G=new THREE.TubeGeometry(pth,24,.13,8);(bx.steel??=[]).push(G);}
   M.redp=fx(new Mt({color:0x9d1f25,roughness:.6}));M.garage=fx(new Mt({map:S.garage,normalMap:S.conc_n,normalScale:ns(.3),roughness:.78}));
   for(const k in bx)if(M[k])add(mergeGeometries(bx[k].map(q=>q.index?q.toNonIndexed():q)),M[k],true,true);
-  const VM=buildVenue({g,S,fx,add,I,height,lo,lampsP,banner:M.banner});
+  const VM=buildVenue({g,S,fx,add,I,height,lo,lampsP,banner:M.banner,layouts:W.layouts});
   {
     // boulevard: lamp posts and parked cars behind the terrace
     const cars=[],cg=[];const car=(x,z,r)=>{const p=[];const b=(w,h,d,ox,oy)=>{const q=new THREE.BoxGeometry(w,h,d,6,3,4),v=q.attributes.position;for(let i=0;i<v.count;i++){const X=v.getX(i)/w*2,Y=v.getY(i)/h*2,Z=v.getZ(i)/d*2,k=Y>0?(oy>.8?.72:.96):1;v.setXYZ(i,v.getX(i)*(1-.06*Z*Z)*(Y>0&&oy>.8?.74:1),v.getY(i)*(1-.12*X*X),v.getZ(i)*(1-.1*X*X)*k);}q.computeVertexNormals();q.translate(ox,oy,0);q.rotateY(r);q.translate(x,0,z);return q;};cars.push(b(4.5,.72,1.8,0,.62));cg.push(b(2.5,.62,1.55,-.15,1.2));for(const X of[-1.4,1.4])for(const Z of[-.8,.8]){const w=new THREE.CylinderGeometry(.33,.33,.22,14);w.rotateX(1.5708);w.translate(X,.33,Z);w.rotateY(r);w.translate(x,0,z);cg.push(w);}};

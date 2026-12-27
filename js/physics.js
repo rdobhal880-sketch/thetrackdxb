@@ -1,5 +1,5 @@
 // The kart you drive: a Sodi RT10-class rental (159 kg, 390 cc, 13.5 hp, one gear, about 82 km/h flat out) on the four-wheel model in kart4.js.
-import {locate,getWalls,getEdge,sample,wrapA,mod} from './track.js';import {Kart4} from './kart4.js';import {HOT} from './hotlap.js';
+import {locate,getWalls,getTips,getEdge,sample,wrapA,mod} from './track.js';import {Kart4} from './kart4.js';import {HOT} from './hotlap.js';
 const G=9.81, KR=17.3;                 // KR: gear ratio / wheel radius
 export const KART={mass:159,L:1.06,a:.61,b:.45,hcg:.26,mu:HOT.mu,brakeG:.62};
 export function engineForce(v){let r=v*KR*9.5493,T;if(r<2100)r=2100;
@@ -48,7 +48,7 @@ export class Kart{
     this.lift=k.N[this.steer>0?3:2]<30&&v>4?1:0;const af=Math.atan2(this.vy+p.a*this.r,Math.max(3,v))-st;this.slipR=v>4?Math.abs(ar):0;this.slip=v>4?Math.max(this.slipR,Math.abs(af)):0;this.move(dt);}
   collide(){this.hit*=.9;const lvl=this.y;for(const g of this.walls.near(this.x,this.z)){if(g.l==1&&lvl<1||g.l==-1&&lvl>1)continue;
       const dx=g.bx-g.ax,dz=g.bz-g.az,t=Math.max(0,Math.min(1,((this.x-g.ax)*dx+(this.z-g.az)*dz)/g.q)),ex=this.x-g.ax-dx*t,ez=this.z-g.az-dz*t,q=Math.hypot(ex,ez);
-      if(q<.78&&q>1e-4){const nx=ex/q,nz=ez/q;this.x+=nx*(.78-q);this.z+=nz*(.78-q);this.push(nx,nz,.25);}}}
+      if(q<g.r&&q>1e-4){const nx=ex/q,nz=ez/q;this.x+=nx*(g.r-q);this.z+=nz*(g.r-q);this.push(nx,nz,.25);}}}
   push(nx,nz,e){const c=Math.cos(this.th),n=Math.sin(this.th);let wx=this.vx*c-this.vy*n,wz=this.vx*n+this.vy*c;const vn=wx*nx+wz*nz;if(vn>=0)return;
     this.hit=Math.max(this.hit,-vn);wx-=(1+e)*vn*nx;wz-=(1+e)*vn*nz;wx*=.985;wz*=.985;this.vx=wx*c+wz*n;this.vy=-wx*n+wz*c;
     const side=-nx*n+nz*c,front=nx*c+nz*n;this.r+=side*Math.min(3,-vn)*.35*(front<0?1:.3);}
@@ -59,7 +59,7 @@ export function limit(T){if(T.vg)return T.vg;const n=T.n,v=new Float32Array(n),A
   for(let p=0;p<2;p++)for(let i=0;i<n;i++){const j=(i+1)%n,a=(engineForce(v[i])-.33*v[i]*v[i])/245-.018*G-T.grade[i]*G,q=Math.sqrt(Math.max(1,v[i]*v[i]+2*a*L[i]));if(q<v[j])v[j]=q;}
   for(let p=0;p<2;p++)for(let i=n-1;i>=0;i--){const j=(i+1)%n,u=Math.min(1,v[j]*v[j]*k[j]/A),q=Math.sqrt(v[j]*v[j]+2*B*Math.sqrt(Math.max(.12,1-u*u))*L[i]);if(q<v[i])v[i]=q;}return T.vg=v;}
 function buildSegs(id){const seg=[],cell=6,grid=new Map(),key=(a,b)=>a*4096+b;
-  for(const w of getWalls(id))for(let i=1;i<w.pts.length;i++){const [ax,az]=w.pts[i-1],[bx,bz]=w.pts[i],q=(bx-ax)**2+(bz-az)**2;if(q<1e-6)continue;const g={ax,az,bx,bz,q,l:w.level};seg.push(g);
+  for(const w of[...getWalls(id),...getTips(id).map(t=>({level:0,r:.86,pts:t.p.length>1?t.p:[t.p[0],[t.p[0][0]+.05,t.p[0][1]]]}))])for(let i=1;i<w.pts.length;i++){const [ax,az]=w.pts[i-1],[bx,bz]=w.pts[i],q=(bx-ax)**2+(bz-az)**2;if(q<1e-6)continue;const g={ax,az,bx,bz,q,l:w.level,r:w.r||.78};seg.push(g);
     const L=Math.ceil(Math.sqrt(q)/2),seen=new Set();for(let j=0;j<=L;j++){const x=ax+(bx-ax)*j/L,z=az+(bz-az)*j/L;for(let p=-1;p<=1;p++)for(let r=-1;r<=1;r++){const k=key((x/cell|0)+p+200,(z/cell|0)+r+200);if(seen.has(k))continue;seen.add(k);(grid.get(k)||grid.set(k,[]).get(k)).push(g);}}}
   const none=[];return{seg,near:(x,z)=>grid.get(key((x/cell|0)+200,(z/cell|0)+200))||none};}
 // Follows the fastest line; used for the instructor ghost, the menu demo and calibration.

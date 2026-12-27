@@ -91,6 +91,16 @@ export function getWalls(id){ if(wallCache[id])return wallCache[id];
     out.push({kind:w[1]=='blocks'?'tyres':w[1],pts,level,col:w[1]=='blocks'?'wbwr':w[2]=='p'?w[5]=='bwr'?'wbwr':w[5]:null});}
   return wallCache[id]=out;}
 
+// Tyre rows on the inside of the corners, one list for drawing and for hitting. The first is black with a yellow top, painted ones lead away from it
+// to the end of the drivable ground, so there is no way round the back. Eleven stand where the onboard lap shows them, the rest close the open corners.
+const B1='#20448e',R1='#a81f27',W1='#d6d3cb',O1='#c4561f',SEEN=[[244,-1,[B1,W1,R1],1.6],[391,1,[R1,O1],1.5],[459,-1,[B1,B1],1.7],[712,-1,[O1,O1],1.6],[731,1,[B1,W1,R1],1.6],[858,1,[O1,B1,W1],1.7],[985,1,[O1,B1,R1],1.6],[1038,-1,[B1,B1,W1],1.6],[1063,1,[B1,W1,R1],1.7],[1090,-1,[O1,B1],1.7],[1124,1,[B1,W1],1.7]];
+const tipCache={};
+export function getTips(id){if(tipCache[id])return tipCache[id];const T=getTrack(id),n=T.n,I=getTrack('intl'),E=getEdge(id),L=[],o={},gap=(a,b)=>Math.abs(mod(a-b+n/2,n)-n/2),at=(s,q)=>L.some(t=>t.q==q&&gap(t.s,s)<9);
+  for(const[s0,q0,c,off]of SEEN){let s=s0,q=q0;if(id!='intl'){pos(I,s0,q0*(I.w[s0]+off),o);let b=9;s=-1;for(let i=0;i<n;i++){const dx=o.x-T.x[i],dz=o.z-T.z[i],r=Math.hypot(dx,dz)-T.w[i];if(r<b){b=r;s=i;q=-dx*Math.sin(T.h[i])+dz*Math.cos(T.h[i])<0?-1:1;}}if(b>3)continue;}if(!at(s,q))L.push({s,q,c,off,seen:1+c.length*3});}
+  T.corners.forEach((c,i)=>{const q=c.dir=='R'?1:-1;for(const s of[c.s,mod(c.apex??c.s,n)])if(!at(s,q)&&!at(mod(s+5,n),q)&&!at(mod(s-5,n),q))L.push({s,q,c:[[R1,W1],[B1,W1],[R1,B1]][i%3],off:1.7});});
+  const out=[];for(const t of L){const w=T.w[t.s],m=sample(T,t.q<0?E.L:E.R,t.s);if(!t.seen&&(m<w+1.35||T.y[t.s]<-.1||(id=='intl'?t.s>262&&t.s<336:t.s>205&&t.s<276)))continue;const P=[];for(let k=0;k<14;k++){const d=w+t.off+k*.62;if(d>m+.5&&k>=(t.seen||2))break;pos(T,t.s,t.q*d,o);if(!t.seen&&Math.abs(ground(o.x,o.z)-T.y[t.s])>.3)break;let near=false;for(let i=0;i<n;i+=2)if(gap(i,t.s)>16&&Math.hypot(T.x[i]-o.x,T.z[i]-o.z)<T.w[i]+1.2){near=true;break;}if(near)break;P.push([o.x,o.z]);}
+    if(P.length)out.push({...t,p:P});}
+  return tipCache[id]=out;}
 // Height of the ground, everywhere on the site. Looks only at the road nearby, through a grid, because it is asked thousands of times while building.
 let gridH=null;
 export function ground(x,z){if(!gridH){const I=getTrack('intl'),D=getTrack('drop'),P=[];for(let i=0;i<I.n;i+=2)if(i<283||i>323)P.push([I.x[i],I.z[i],I.y[i],I.y[i]>.05&&i>330?12.6:I.y[i]>.05?4.6:I.y[i]<-.02?8.4:7]);
@@ -104,6 +114,7 @@ const edgeCache={};
 export function getEdge(id){if(edgeCache[id])return edgeCache[id];const T=getTrack(id),n=T.n,W=getWalls(id),out={L:new Float32Array(n),R:new Float32Array(n)},a={},b={};
   for(const[key,q]of[['L',-1],['R',1]]){const raw=new Float32Array(n);
     for(let s=0;s<n;s++){const y=T.y[s],w=T.w[s];let m=w+6.4;for(const r of RUNOFF)if(r[0]==id&&r[1]==q&&s>=r[2]&&s<=r[3])m=Math.max(m,w+r[5]+.6);
+      if(id=='intl'&&q<0&&s>536&&s<568)m=w+1.6; // planted bed
       if(y<-.08)m=w+2.6;else if(y>.08){const wide=id=='intl'?s>334:s>276;m=wide?w+Math.min(6.4,m-w):w+.7;}
       pos(T,s,0,a);pos(T,s,q*14,b);const rx=b.x-a.x,rz=b.z-a.z;
       for(const g of W){if(g.level==1&&y<1||g.level==-1&&y>1)continue;for(let i=1;i<g.pts.length;i++){const c=g.pts[i-1],d=g.pts[i],sx=d[0]-c[0],sz=d[1]-c[1],den=rx*sz-rz*sx;if(Math.abs(den)<1e-9)continue;const t=((c[0]-a.x)*sz-(c[1]-a.z)*sx)/den,u=((c[0]-a.x)*rz-(c[1]-a.z)*rx)/den;if(t>0&&t<=1&&u>=0&&u<=1)m=Math.min(m,t*14-.35);}}
