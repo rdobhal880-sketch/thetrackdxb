@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/site.css">
 </head><body class="loading">
 <canvas id="gl" aria-label="3D view of the circuit"></canvas>
+<div id="fail" hidden role="alert"><div><strong>One moment</strong><p>Your device ran out of graphics memory. The game is starting again with a lighter picture. Your saved laps are safe.</p><button class="btn red" id="failb">Start again</button></div></div>
 <div id="load"><div><strong>Kartdrome Trainer</strong><p id="loadt">Opening the gates</p><span><i id="bar"></i></span></div></div>
 
 <div id="intro" aria-label="Opening film"><div id="ibox"><video id="film" playsinline preload="auto" disablepictureinpicture></video><p id="icap" aria-live="polite"></p><div id="icard"><div><strong>0:00.000</strong><p>The clock is waiting for you.</p></div><button class="btn red" id="ient">Set my time</button><button class="lnk" id="iful" hidden>Watch the whole film</button></div></div><button id="iplay" aria-label="Play the film">Play</button><button id="isnd" hidden>Tap for sound</button><button id="iskip">Skip</button></div>
@@ -23,7 +24,7 @@
   <div id="mm"></div>
   <div id="btns"><button data-act="cam" aria-label="Change camera">Camera</button><button data-act="pause" aria-label="Pause">Pause</button></div>
   <div id="speed"><div class="ped"><i id="brb"></i></div><div class="sv"><b id="aid" hidden></b><strong id="spd">0</strong><span id="spu">km/h</span><div class="rv"><i id="rev"></i></div></div><div class="ped g"><i id="thb"></i></div></div>
-  <div id="flash" role="status"></div>
+  <div id="flash" role="status"></div><div id="knock"></div>
   <div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div><span id="go"></span>
   <div id="touch"><div id="padL"><b class="pedal"><i></i><span></span></b><b class="slide"><i></i><b class="knob"></b></b><b class="arr"><i></i><i></i></b><em></em></div><div id="padR"><b class="pedal"><i></i><span></span></b><b class="slide"><i></i><b class="knob"></b></b><b class="arr"><i></i><i></i></b><em></em></div><button id="tback" aria-label="Look back">Look back</button><div id="stb"><i></i></div></div>
   <p id="turn">Turn your phone sideways for more room.</p>

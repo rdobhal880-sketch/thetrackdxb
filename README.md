@@ -11,3 +11,9 @@ A 3D rental-kart simulator of the Dubai Kartdrome outdoor circuit. All rights re
 - Laps and settings are saved in each visitor's own browser. There is no server, no account and no key.
 
 Unofficial fan project, not connected to Dubai Autodrome or Sodi. Licences: `LICENCES.txt`.
+
+## Rules of the road
+- `getEdge()` in `js/track.js` is how far a kart may get from the centreline on each side of every metre; `Kart.bound()` enforces it. `ground()` is the one height function for drawing and physics.
+- `Session.guard()` in `js/sim.js` puts a kart back: wrong way or a long reverse +2 s, stuck or lost in the sand +1 s. The seconds go on the lap clock and on the race time.
+- `Session.bump()` handles contact between any two karts: equal and opposite push, bumper friction, and a turn when the hit is off centre.
+- A quality change empties the canvas, so `ql.frame()` must run before `step()` in the loop, never after it.

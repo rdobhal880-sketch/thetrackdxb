@@ -149,3 +149,9 @@ body.r180{transform:translate(var(--W),var(--H)) rotate(180deg)}
 @container vp (max-width:560px){.snd,#pctl .snd{grid-template-columns:1fr}}
 #iful{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.9);min-height:44px;margin-left:16px}#iful[hidden]{display:none}#intro.tall #iful{display:block;margin:8px 0 0}#intro.tall #iful[hidden]{display:none}
 #intro:not(.tall) #iful{order:1;margin:0 18px 0 auto}#intro:not(.tall) #ient{order:2}
+
+/* waiting for the kart: the stripe moves on its own, even while the page is busy */
+#intro.wait #ient{position:relative;overflow:hidden;opacity:1;cursor:default;min-width:290px;font-variant-numeric:tabular-nums}#intro.wait #ient::after{content:'';position:absolute;inset:auto auto 0 0;width:40%;height:5px;background:#fff;will-change:transform;animation:iw 1.1s linear infinite}@keyframes iw{from{transform:translateX(-100%)}to{transform:translateX(260%)}}#intro.wait #iskip{display:none}
+#fail{position:fixed;inset:0;z-index:70;background:#141416;color:#fff;display:grid;place-items:center;padding:24px}#fail[hidden]{display:none}#fail div{max-width:420px}#fail strong{font:italic 800 32px/1.1 Kanit,sans-serif}#fail p{margin:12px 0 20px}
+/* a knock from another kart: the edge of the screen it came from */
+#knock{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:3}#knock.on{animation:kn .5s ease-out}@keyframes kn{from{opacity:var(--k,.6)}to{opacity:0}}#knock.l{background:linear-gradient(90deg,rgba(226,60,40,.7),transparent 16%)}#knock.r{background:linear-gradient(270deg,rgba(226,60,40,.7),transparent 16%)}#knock.t{background:linear-gradient(180deg,rgba(226,60,40,.7),transparent 20%)}#knock.b{background:linear-gradient(0deg,rgba(226,60,40,.7),transparent 20%)}@media (prefers-reduced-motion:reduce){#knock{display:none}}
