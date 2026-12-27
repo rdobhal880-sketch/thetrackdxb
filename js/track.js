@@ -8,7 +8,7 @@ export function getTrack(id){
   if(cache[id])return cache[id];
   let D=TRACKDATA[id];const n=D.n;
   // International uses the line and speeds of the real 1:12.722 lap, corner cuts included
-  if(id=='intl'){const h=D.x.map((_,i)=>{const a=(i+n-1)%n,b=(i+1)%n;return Math.atan2(D.z[b]-D.z[a],D.x[b]-D.x[a]);}),X=D.x.map((x,i)=>x-Math.sin(h[i])*HOT.d[i]),Z=D.z.map((z,i)=>z+Math.cos(h[i])*HOT.d[i]),ds=X.map((x,i)=>Math.hypot(X[(i+1)%n]-x,Z[(i+1)%n]-Z[i]));let q=0;ds.forEach((l,i)=>q+=l*2/(HOT.v[i]+HOT.v[(i+1)%n]));const v=HOT.v.map(a=>a*q/HOT.time),t=[0];for(let i=0;i<n-1;i++)t.push(t[i]+ds[i]*2/(v[i]+v[i+1]));D={...D,d:HOT.d,v,t,ideal:HOT.time};}
+  if(id=='intl'){const h=D.x.map((_,i)=>{const a=(i+n-1)%n,b=(i+1)%n;return Math.atan2(D.z[b]-D.z[a],D.x[b]-D.x[a]);}),X=D.x.map((x,i)=>x-Math.sin(h[i])*HOT.d[i]),Z=D.z.map((z,i)=>z+Math.cos(h[i])*HOT.d[i]),ds=X.map((x,i)=>Math.hypot(X[(i+1)%n]-x,Z[(i+1)%n]-Z[i]));let q=0;ds.forEach((l,i)=>q+=l*2/(HOT.v[i]+HOT.v[(i+1)%n]));const v=HOT.v.map(a=>a*q/HOT.time),t=[0];for(let i=0;i<n-1;i++)t.push(t[i]+ds[i]*2/(v[i]+v[i+1]));const brk=new Uint8Array(n);{let i=0;for(const[c,l]of HOT.z)for(let m=0;m<l;m++)brk[i++]=c==2;}D={...D,d:HOT.d,v,t,brk,ideal:HOT.time};}
   const T={id,...D,h:new Float32Array(n),k:new Float32Array(n),lk:new Float32Array(n),grade:new Float32Array(n)};
   for(let i=0;i<n;i++){const a=(i+n-1)%n,b=(i+1)%n;T.h[i]=Math.atan2(D.z[b]-D.z[a],D.x[b]-D.x[a]);T.grade[i]=(D.y[b]-D.y[a])/2;}
   T.lx=D.x.map((x,i)=>x-Math.sin(T.h[i])*D.d[i]); T.lz=D.z.map((z,i)=>z+Math.cos(T.h[i])*D.d[i]);
@@ -23,7 +23,7 @@ export function getTrack(id){
     let mi=q.s,mv=99;for(let j=0;j<q.len;j++){const s=(q.a+j)%n;if(D.v[s]<mv&&j<q.len*.86){mv=D.v[s];mi=s;}}
     q.vmin=mv;q.smin=mi;q.vexit=D.v[(q.b+n-1)%n];
     let br=-1;for(let j=0;j<60;j++){const s=(mi-j+n)%n,p=(s+n-1)%n;if((D.v[p]**2-D.v[s]**2)/2>1.5)br=p;else if(br>=0?((br-s+n)%n)>3:j>22)break;}if(br>=0&&D.v[br]-mv<1.4)br=-1;
-    q.brake=br;q.apex=q.s;let bd=-9;for(let j=-12;j<=16;j++){const s=(q.s+j+n)%n,g=D.d[s]*(q.dir=='R'?1:-1);if(g>bd){bd=g;q.apex=s;}}q.apD=D.w[q.s]-bd;
+    if(D.brk){br=-1;for(let j=0;j<q.len;j++){const s=(q.a+j)%n,e=((s-q.s+n/2)%n+n)%n-n/2;if(D.brk[s]&&!D.brk[(s+n-1)%n]&&e<6){br=s;break;}}if(br<0){let s=q.s;for(let j=0;j<60;j++){const u=(q.s-j+n)%n;if(D.brk[u]){s=u;while(D.brk[(s+n-1)%n])s=(s+n-1)%n;br=j<45&&((q.s-s+n)%n)<60?s:-1;break;}}}if(q.t==1||q.t==7||q.t==8||q.t==10||q.t==15)br=-1;}q.brake=br;q.apex=q.s;let bd=-9;for(let j=-12;j<=16;j++){const s=(q.s+j+n)%n,g=D.d[s]*(q.dir=='R'?1:-1);if(g>bd){bd=g;q.apex=s;}}q.apD=D.w[q.s]-bd;
     let da=T.t[q.b]-T.t[q.a];if(da<0)da+=T.ideal;q.tref=da;});
   return cache[id]=T;
 }
@@ -97,9 +97,7 @@ let hot=null;export function getHot(){if(hot)return hot;const T=getTrack('intl')
   let L=0,q=0;const ds=A();for(let i=0;i<n;i++){const j=(i+1)%n;ds[i]=Math.hypot(x[j]-x[i],z[j]-z[i]);L+=ds[i];q+=ds[i]*2/(HOT.v[i]+HOT.v[j]);}
   const k=q/HOT.time;for(let i=0;i<n;i++)v[i]=HOT.v[i]*k;for(let i=0;i<n-1;i++)t[i+1]=t[i]+ds[i]*2/(v[i]+v[i+1]);
   for(let i=0;i<n;i++){const p=(i+n-3)%n,j=(i+3)%n;let l=0;for(let m=-3;m<3;m++)l+=ds[(i+m+n)%n];a[i]=(v[j]*v[j]-v[p]*v[p])/(2*l);th[i]=Math.atan2(z[j]-z[p],x[j]-x[p]);}
-  // red: losing speed faster than a lift would. green: gaining speed, or flat out on a straight. yellow: rolling between the two
-  for(let i=0;i<n;i++)zone[i]=a[i]<-1.25?2:a[i]>.32||v[i]>19.2&&a[i]>-.35?0:1;
-  for(let r=0;r<3;r++){let s=0;while(s<n&&zone[s]==zone[(s+n-1)%n])s++;for(let i=0;i<n;){const c=zone[(s+i)%n];let l=0;while(l<n&&zone[(s+i+l)%n]==c)l++;if(l<6){const b=zone[(s+i+n-1)%n];for(let m=0;m<l;m++)zone[(s+i+m)%n]=b;}i+=l;}}
+  {let i=0;for(const[c,l]of HOT.z)for(let m=0;m<l;m++)zone[i++]=c;}
   const rows=T.corners.map((c,i)=>{const nx=T.corners[(i+1)%T.corners.length],pv=T.corners[(i+T.corners.length-1)%T.corners.length],back=Math.min(60,mod(c.s-pv.s,n)*.62)|0,fw=Math.min(34,mod(nx.s-c.s,n)*.5)|0;let mi=c.s,mv=99,en=0,ex=0,cut=-9,cs=c.s,bs=-1;const sg=c.dir=='R'?1:-1;
     for(let j=-Math.min(back,18);j<=Math.min(fw,18);j++){const s=mod(c.s+j,n);if(v[s]<mv){mv=v[s];mi=s;}}
     for(let j=1;j<=back;j++){const s=mod(mi-j,n);if(v[s]>en){en=v[s];}if(zone[s]==2)bs=s;}
