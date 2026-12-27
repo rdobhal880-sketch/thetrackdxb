@@ -1,7 +1,7 @@
 // The circuit and its surroundings, built in metres from the traced data.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {getHot,ZC,getTrack,RUNOFF,KERBS,getWalls,px,SC,mod,wrapA,pos} from './track.js';
+import {getHot,ZC,getTrack,RUNOFF,KERBS,getWalls,px,SC,mod,wrapA,pos,ground} from './track.js';
 import {makeSurfaces,rnd,tex} from './textures.js';
 import {SKY} from './skydata.js';
 import {NOISE,PKN,softShadows} from './shade.js';
@@ -75,14 +75,7 @@ vec2 od=abs(wu-.5);float fl=mix(1.,texture2D(uFl,wu).r*3.7*smoothstep(.56,.47,ma
     banner:fx(new Mt({map:S.banner,normalMap:S.cloth_n,normalScale:ns(.3),roughness:.66,side:2}),{sss:['.30','.24','.18']}),roof:fx(new Mt({color:0x93a3b0,roughness:.5,metalness:.4})),glass:fx(new Mt({color:0x14212a,roughness:.07,metalness:.75})),lamp:new Mt({color:0x24262a,roughness:.6,emissive:0xf3f6ff,emissiveIntensity:0})};
   W.M=M;
   // ---- height field ----
-  const br=(s)=>s>=283&&s<=323;               // the bridge deck is its own structure
-  const pts=[];for(let i=0;i<I.n;i+=2)if(!br(i))pts.push([I.x[i],I.z[i],I.y[i],I.y[i]>.05&&i>330?12.6:I.y[i]>.05?4.6:I.y[i]<-.02?8.4:7]);
-  for(let i=0;i<D.n;i+=2)if(i>350&&i<440||i>712&&i<925)pts.push([D.x[i],D.z[i],D.y[i],6]);
-  const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
-  const height=(x,z)=>{let bq=9,by=0,up=0,tun=0;for(const p of pts){const q=Math.hypot(x-p[0],z-p[1]);
-      if(p[2]<-.02&&q<8.4){if(!tun||p[2]<tun)tun=p[2];}
-      const r=q/p[3];if(r<1&&r<bq){bq=r;by=p[2];}else if(p[2]>.03)up=Math.max(up,p[2]*(1-sm((q-p[3])/(p[2]*2.4+2))));}
-    return tun||(bq<1?by:up);};
+  const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};const height=ground;
   W.height=height;
   {const cell=lo?1.7:1.2,nx=Math.round(BOUNDS.w/cell),nz=Math.round(BOUNDS.h/cell),geo=new THREE.PlaneGeometry(BOUNDS.w,BOUNDS.h,nx,nz);geo.rotateX(-Math.PI/2);geo.translate(BOUNDS.x0+BOUNDS.w/2,0,BOUNDS.z0+BOUNDS.h/2);
     const p=geo.attributes.position,uv=geo.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=height(x,z);p.setY(i,h-.03);uv.setXY(i,x,z);}geo.computeVertexNormals();

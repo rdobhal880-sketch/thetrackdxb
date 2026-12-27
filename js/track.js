@@ -91,6 +91,29 @@ export function getWalls(id){ if(wallCache[id])return wallCache[id];
     out.push({kind:w[1]=='blocks'?'tyres':w[1],pts,level,col:w[1]=='blocks'?'wbwr':w[2]=='p'?w[5]=='bwr'?'wbwr':w[5]:null});}
   return wallCache[id]=out;}
 
+// Height of the ground, everywhere on the site. Looks only at the road nearby, through a grid, because it is asked thousands of times while building.
+let gridH=null;
+export function ground(x,z){if(!gridH){const I=getTrack('intl'),D=getTrack('drop'),P=[];for(let i=0;i<I.n;i+=2)if(i<283||i>323)P.push([I.x[i],I.z[i],I.y[i],I.y[i]>.05&&i>330?12.6:I.y[i]>.05?4.6:I.y[i]<-.02?8.4:7]);
+    for(let i=0;i<D.n;i+=2)if(i>350&&i<440||i>712&&i<925)P.push([D.x[i],D.z[i],D.y[i],6]);gridH=new Map();for(const p of P){const R=p[2]>.03?p[3]+p[2]*2.4+2:Math.max(p[3],8.4);for(let a=Math.floor((p[0]-R)/5);a<=Math.floor((p[0]+R)/5);a++)for(let b=Math.floor((p[1]-R)/5);b<=Math.floor((p[1]+R)/5);b++){const k=(a+500)*1024+b+500;(gridH.get(k)||gridH.set(k,[]).get(k)).push(p);}}}
+  const C=gridH.get((Math.floor(x/5)+500)*1024+Math.floor(z/5)+500);if(!C)return 0;let bq=9,by=0,up=0,tun=0;
+  for(const p of C){const q=Math.hypot(x-p[0],z-p[1]);if(p[2]<-.02&&q<8.4){if(!tun||p[2]<tun)tun=p[2];}const r=q/p[3];if(r<1&&r<bq){bq=r;by=p[2];}else if(p[2]>.03){const t=Math.max(0,Math.min(1,(q-p[3])/(p[2]*2.4+2)));up=Math.max(up,p[2]*(1-t*t*(3-2*t)));}}
+  return tun||(bq<1?by:up);}
+// How far the middle of a kart may get from the centreline, to the left and right of every metre. Real walls set it where there are walls;
+// where the circuit is open it is the deep sand, and on the bridge ramps and in the tunnel cutting it is the edge of the road.
+const edgeCache={};
+export function getEdge(id){if(edgeCache[id])return edgeCache[id];const T=getTrack(id),n=T.n,W=getWalls(id),out={L:new Float32Array(n),R:new Float32Array(n)},a={},b={};
+  for(const[key,q]of[['L',-1],['R',1]]){const raw=new Float32Array(n);
+    for(let s=0;s<n;s++){const y=T.y[s],w=T.w[s];let m=w+6.4;for(const r of RUNOFF)if(r[0]==id&&r[1]==q&&s>=r[2]&&s<=r[3])m=Math.max(m,w+r[5]+.6);
+      if(y<-.08)m=w+2.6;else if(y>.08){const wide=id=='intl'?s>334:s>276;m=wide?w+Math.min(6.4,m-w):w+.7;}
+      pos(T,s,0,a);pos(T,s,q*14,b);const rx=b.x-a.x,rz=b.z-a.z;
+      for(const g of W){if(g.level==1&&y<1||g.level==-1&&y>1)continue;for(let i=1;i<g.pts.length;i++){const c=g.pts[i-1],d=g.pts[i],sx=d[0]-c[0],sz=d[1]-c[1],den=rx*sz-rz*sx;if(Math.abs(den)<1e-9)continue;const t=((c[0]-a.x)*sz-(c[1]-a.z)*sx)/den,u=((c[0]-a.x)*rz-(c[1]-a.z)*rx)/den;if(t>0&&t<=1&&u>=0&&u<=1)m=Math.min(m,t*14-.35);}}
+      if(!(id=='intl'?s>=279&&s<=327:s>=222&&s<=272))for(let d=w;d<m;d+=.5){pos(T,s,q*d,b);if(Math.abs(ground(b.x,b.z)-y)>.24){m=d-.3;break;}}
+      const kq=T.k[s]*q;if(kq>.02)m=Math.min(m,.86/kq); // inside a hairpin, not past the middle of the turn
+      raw[s]=Math.max(w+.45,m);}
+    // carry the walls across the gaps between them, then round the corners off
+    const lo=raw.map((_,s)=>{let m=99;for(let j=-6;j<=6;j++)m=Math.min(m,raw[mod(s+j,n)]);return m;});for(let s=0;s<n;s++){let m=0;for(let j=-6;j<=6;j++)m+=lo[mod(s+j,n)];out[key][s]=m/13;}}
+  return edgeCache[id]=out;}
+
 // The measured lap laid on the International circuit: position, time, acceleration and what his feet were most likely doing.
 let hot=null;export function getHot(){if(hot)return hot;const T=getTrack('intl'),n=T.n,A=()=>new Float32Array(n),x=A(),z=A(),t=A(),a=A(),th=A(),zone=new Uint8Array(n),d=HOT.d,v=A();
   for(let i=0;i<n;i++){x[i]=T.x[i]-Math.sin(T.h[i])*d[i];z[i]=T.z[i]+Math.cos(T.h[i])*d[i];}
